@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.4 · Build 27 – 02.12.2026
+Jede Stufe hat einen eigenen Ort mit eigenem Himmel und Licht: Stufe 1 Hinterhof-Straße (Rollladen mit Graffiti, Getränkemarkt, Altglascontainer), Stufe 2 Bahnhofsvorplatz (Bahnhofshalle mit Uhr, die die echte Uhrzeit zeigt, Wartehäuschen, Fahrradständer), Stufe 3 eigener PFANDWERK-Laden mit Neonschrift, Stufe 4 Firmensitz (Glasbau „PFANDWERK GmbH“ und Recycling-Zentrum), Stufe 5 Villa der Kalle-Stiftung mit Säulenportal und Palmen. Alle Orte bestehen die Prüfung der Passanten-Wege. Der Hinweis „Tippe auf Flaschen“ verschwindet nach 40 gesammelten Flaschen, damit die Schilder frei sind.
+
 ## v0.9.3 · Build 26 – 02.12.2026
 Neue Hinweise: kleine Spiel-Pillen am unteren Rand der Szene statt großer Zettel über der Anzeige. Farbe und Symbol je nach Art (Fehler rot, Erfolg grün, Belohnung gold, Info blau). Gleiche Meldungen werden zusammengefasst (z. B. „Nicht genug Geld ×3“), höchstens zwei gleichzeitig, Antippen schließt sie.
 

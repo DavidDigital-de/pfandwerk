@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.8 · Build 31 – 02.12.2026
+App im Vollbild: keine grauen Balken mehr oben und unten (Status- und Navigationsleiste ausgeblendet, Wischen vom Rand zeigt sie kurz). Inhalte weichen Kamera-Aussparungen aus.
+
 ## v0.9.7 · Build 30 – 02.12.2026
 Neues App-Symbol: Kalle mit Daumen hoch aus dem Titelbild.
 

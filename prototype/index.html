@@ -238,6 +238,8 @@ main{padding:10px 14px 104px}
 @keyframes tbump{50%{transform:scale(1.08)}}
 @keyframes tout{to{transform:translateY(8px) scale(.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){#toasts .toast{animation:none}}
+/* Eingabefelder im Profil */
+.inp{width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--edge);background:#14102a;color:#fff;font:16px var(--lil)}
 /* v0.9.5 App: sichere Ränder (Notch, Gestenleiste) */
 .tabs{padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
 body{padding-top:env(safe-area-inset-top)}
@@ -359,7 +361,7 @@ body{padding-top:env(safe-area-inset-top)}
 </script>
 <script>
 {
-const VERSION = '0.9.5', BUILD = 28, SAVE_KEY = 'pfandwerk_proto_v1';
+const VERSION = '0.9.6', BUILD = 29, SAVE_KEY = 'pfandwerk_proto_v1';
 
 // ---------- Balancing-Werte (Startwerte laut GDD, per Playtest justieren) ----------
 const CFG = {
@@ -535,13 +537,86 @@ const SFX = {
 };
 const sfx = n => { try { SFX[n] && SFX[n](); } catch (e) { /* Ton nicht verfügbar */ } };
 
-// ---------- Musik: „Abendlicht“ – ruhig, harmonisch, mehrstimmig, live erzeugt ----------
-// D-Dur, 76 BPM, gerade Achtel. Warme Flächen (4 Stimmen, leicht verstimmt), Harfen-Arpeggio, weicher Bass,
-// Flöten-Melodie ab Stufe 2, zweite Stimme (Terz) ab Stufe 3, leiser Shaker ab Stufe 4. Echo für Raum. Bei Regen dunkler.
-const MUS = { bpm: 76, timer: null, next: 0, step: 0, loop: 0, master: null, filt: null, noise: null };
-const CHORDS = [[38, [62, 66, 69, 73]], [35, [62, 66, 69, 71]], [31, [62, 67, 71, 74]], [33, [62, 67, 69, 73]], [30, [61, 66, 69, 74]], [28, [62, 64, 67, 71]], [31, [62, 66, 71, 74]], [33, [61, 64, 67, 69]]];
-const MEL_A = [[0, 78, 3], [3, 76, 1], [4, 74, 4], [8, 73, 2], [10, 74, 2], [12, 76, 4], [16, 79, 3], [19, 78, 1], [20, 74, 4], [24, 76, 6], [32, 78, 2], [34, 81, 2], [36, 78, 4], [40, 76, 2], [42, 74, 2], [44, 73, 4], [48, 71, 3], [51, 73, 1], [52, 74, 4], [56, 73, 6]];
-const MEL_B = [[0, 74, 2], [2, 76, 2], [4, 78, 6], [12, 81, 4], [16, 79, 2], [18, 78, 2], [20, 76, 4], [24, 74, 6], [32, 73, 2], [34, 74, 2], [36, 76, 4], [40, 78, 3], [43, 76, 1], [44, 74, 4], [48, 76, 2], [50, 74, 2], [52, 73, 4], [56, 74, 8]];
+
+// ---------- Google Play Spiele (Android) ----------
+// IDs aus der Play Console eintragen: Play-Spieldienste → Bestenlisten / Erfolge → „Ressourcen abrufen“.
+// Solange eine ID leer ist, wird dieser Teil einfach übersprungen. Die Projekt-ID steht nativ in android/…/strings.xml.
+const GPG_CFG = {
+  leaderboards: { vermoegen: '', flaschen: '', ansehen: '' },
+  achievements: {} // z. B. fl100: 'CgkI…' – Schlüssel = Erfolg-ID im Spiel (siehe ACH)
+};
+const GPG = { ok: false, P: null, signed: false, name: '', err: '', lastSync: 0 };
+function gpgAvail() { const CP = window.Capacitor; return !!(CP && CP.isNativePlatform && CP.isNativePlatform() && CP.getPlatform() === 'android' && CP.Plugins && CP.Plugins.PlayGames); }
+async function gpgInit() {
+  if (!gpgAvail()) return; GPG.P = window.Capacitor.Plugins.PlayGames;
+  try { await GPG.P.initialize(); GPG.ok = true; } catch (e) { GPG.err = String(e && e.message || e); return; }
+  await gpgSignIn(!S.gpgAsked); if (!S.gpgAsked) { S.gpgAsked = 1; save(); }
+}
+async function gpgSignIn(interactive) {
+  if (!GPG.ok) return false;
+  try {
+    let r = await GPG.P.signIn({ silent: true });
+    if (!(r && r.signedIn) && interactive) r = await GPG.P.signIn({ silent: false });
+    GPG.signed = !!(r && r.signedIn); GPG.err = GPG.signed ? '' : (r && r.error) || '';
+    if (GPG.signed) { try { const pl = await GPG.P.getPlayerId(); GPG.name = (pl && pl.name) || ''; } catch (e) { /* ohne Namen */ } gpgSync(true); }
+  } catch (e) { GPG.err = String(e && e.message || e); }
+  return GPG.signed;
+}
+function gpgUnlock(id) { const a = GPG_CFG.achievements[id]; if (GPG.signed && a) GPG.P.unlockAchievement({ achievementId: a }).catch(() => {}); }
+function gpgSync(force) {
+  if (!GPG.signed || (!force && Date.now() - GPG.lastSync < 120000)) return; GPG.lastSync = Date.now();
+  const L = GPG_CFG.leaderboards, sub = (id, v) => { if (id && v > 0) GPG.P.submitScore({ leaderboardId: id, score: Math.floor(v) }).catch(() => {}); };
+  sub(L.vermoegen, Math.round((S.money + (S.bon || 0)) * 100)); sub(L.flaschen, S.stats.bottles); sub(L.ansehen, ansehen());
+  Object.keys(S.ach || {}).forEach(gpgUnlock);
+}
+function gpgCard() {
+  if (!gpgAvail()) return `<div class="card"><h3>Google Play Spiele</h3><p>Anmeldung, Bestenlisten und Erfolge gibt es in der Android-App.</p></div>`;
+  if (!GPG.ok) return `<div class="card"><h3>Google Play Spiele</h3><p>Noch nicht eingerichtet${GPG.err ? ` (${esc(GPG.err)})` : ''}.</p></div>`;
+  const hasLb = Object.values(GPG_CFG.leaderboards).some(Boolean), hasAch = Object.values(GPG_CFG.achievements).some(Boolean);
+  return `<div class="card"><h3>Google Play Spiele</h3><p>${GPG.signed ? `Angemeldet${GPG.name ? ' als <b>' + esc(GPG.name) + '</b>' : ''}.` : 'Nicht angemeldet.'}</p>
+    ${GPG.signed ? `${hasLb ? '<button class="btn ghost" data-a="gpgBoards" style="width:100%;margin-top:6px">Bestenlisten</button>' : ''}${hasAch ? '<button class="btn ghost" data-a="gpgAch" style="width:100%;margin-top:6px">Erfolge bei Google Play</button>' : ''}${GPG.name && GPG.name !== S.name ? `<button class="btn ghost" data-a="gpgName" style="width:100%;margin-top:6px">Namen „${esc(GPG.name)}“ übernehmen</button>` : ''}`
+      : '<button class="btn" data-a="gpgSignIn" style="width:100%;margin-top:6px">Mit Google Play Spiele anmelden</button>'}</div>`;
+}
+
+// ---------- Musik: ein eigenes, harmonisches Stück je Stufe – mehrstimmig, live erzeugt ----------
+// Jedes Stück hat eigene Tonart, Tempo, Akkordfolge und Instrumente. Melodien entstehen aus den Akkordtönen (immer passend).
+// Wechselt die Stufe, geht die Musik am nächsten Taktanfang ins neue Stück über. Bei Regen klingt alles gedämpfter.
+const SONGS = {
+  1: { name: 'Hinterhof-Blues', bpm: 70, swing: .6, seed: 11,
+    chords: [[33, [57, 60, 64, 67]], [38, [57, 60, 62, 65]], [31, [55, 59, 62, 65]], [36, [55, 59, 60, 64]], [29, [57, 60, 64, 65]], [38, [57, 60, 62, 65]], [28, [57, 59, 62, 64]], [28, [56, 59, 62, 64]]],
+    pad: ['triangle', .026], arp: ['guitar', [0, 2, 1, 3, 0, 2, 1, 3], .05], bass: 'half', drums: 'brush', lead: 'harmonica' },
+  2: { name: 'Unterwegs', bpm: 92, swing: .5, seed: 23,
+    chords: [[43, [59, 62, 66, 67]], [40, [59, 62, 64, 67]], [45, [57, 60, 64, 67]], [38, [57, 60, 62, 66]], [47, [57, 62, 66, 69]], [40, [59, 62, 64, 67]], [36, [55, 59, 64, 67]], [38, [57, 60, 62, 66]]],
+    pad: ['sine', .022], arp: ['marimba', [0, 1, 2, 3, 2, 3, 1, 2], .055], bass: 'walk', drums: 'shaker', lead: 'flute' },
+  3: { name: 'Abendlicht', bpm: 76, swing: .5, seed: 37,
+    chords: [[38, [62, 66, 69, 73]], [35, [62, 66, 69, 71]], [31, [62, 67, 71, 74]], [33, [62, 67, 69, 73]], [30, [61, 66, 69, 74]], [28, [62, 64, 67, 71]], [31, [62, 66, 71, 74]], [33, [61, 64, 67, 69]]],
+    pad: ['triangle', .032], arp: ['harp', [0, 1, 2, 3, 2, 1, 2, 3], .055], bass: 'half', drums: 'pulse', lead: 'flute' },
+  4: { name: 'Aufbruch', bpm: 100, swing: .5, seed: 41,
+    chords: [[41, [60, 65, 69, 72]], [36, [60, 64, 67, 72]], [38, [62, 65, 69, 72]], [34, [62, 65, 70, 74]], [41, [60, 65, 69, 72]], [36, [60, 64, 67, 72]], [34, [62, 65, 69, 70]], [36, [60, 65, 67, 70]]],
+    pad: ['triangle', .02], arp: ['piano', [0, 3, 1, 3, 0, 3, 2, 3], .075], bass: 'eighth', drums: 'groove', lead: 'synth' },
+  5: { name: 'Goldene Stunde', bpm: 84, swing: .5, seed: 53,
+    chords: [[39, [58, 62, 65, 67]], [36, [58, 60, 63, 67]], [44, [60, 63, 67, 70]], [34, [58, 62, 65, 68]], [43, [58, 62, 65, 67]], [36, [58, 60, 63, 67]], [41, [56, 60, 63, 65]], [34, [58, 62, 65, 68]]],
+    pad: ['triangle', .036], arp: ['harp', [0, 1, 2, 3, 1, 2, 3, 2], .05], bass: 'half', drums: 'pulse', lead: 'bell' }
+};
+// Melodie aus Akkordtönen: je Takt ein Rhythmusmuster, schrittweise Bewegung zum nächstgelegenen Akkordton
+function songMelody(song, variant) {
+  let r = song.seed * 97 + variant * 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const rhythms = [[[0, 3], [3, 1], [4, 4]], [[0, 2], [2, 2], [4, 2], [6, 2]], [[0, 4], [4, 3], [7, 1]], [[1, 3], [4, 2], [6, 2]], [[0, 6], [6, 2]], [[0, 2], [2, 1], [3, 1], [4, 4]]];
+  const out = []; let prev = 76;
+  song.chords.forEach(([, ch], bar) => {
+    const pool = []; ch.forEach(n => { for (let o = 0; o < 3; o++) { const m = n + 12 * o; if (m >= 69 && m <= 84) pool.push(m); } });
+    const rh = rhythms[Math.floor(rnd() * rhythms.length)];
+    rh.forEach(([p, len], i) => {
+      const cand = pool.slice().sort((a, b) => Math.abs(a - prev) - Math.abs(b - prev));
+      let m = cand[Math.min(cand.length - 1, rnd() < .55 ? 0 : 1 + Math.floor(rnd() * 2))];
+      if (bar === 7 && i === rh.length - 1) m = pool.sort((a, b) => Math.abs(a - 76) - Math.abs(b - 76))[0];
+      out.push([bar * 8 + p, m, len]); prev = m;
+    });
+  });
+  return out;
+}
+Object.values(SONGS).forEach(s => { s.mel = [songMelody(s, 0), songMelody(s, 1)]; });
+const MUS = { bpm: 76, timer: null, next: 0, step: 0, loop: 0, master: null, filt: null, noise: null, song: null };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function musicOn() { return S.music !== false && S.sound !== false; }
 function musVoice(a, dest, type, f, t, dur, vol, att = 0.01, vib = 0, rel = 0.3) {
@@ -550,39 +625,55 @@ function musVoice(a, dest, type, f, t, dur, vol, att = 0.01, vib = 0, rel = 0.3)
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.setValueAtTime(vol, t + Math.max(att, dur * 0.6)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + rel);
   o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + rel + 0.05);
 }
-function musPluck(a, dest, f, t, vol) { // Harfe / Spieluhr: Grundton + leiser Oberton, schnell abklingend
-  [[1, vol], [2, vol * 0.25], [3, vol * 0.08]].forEach(([k, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6 / k); o.connect(g); g.connect(dest); o.start(t); o.stop(t + 1.7); });
+// Gezupfte/angeschlagene Klänge: Harfe, Marimba, Gitarre, Klavier, Glocke – Grundton plus abklingende Obertöne
+const PLUCKS = { harp: [[1, 1], [2, .25], [3, .08]], marimba: [[1, 1], [4, .3], [10, .05]], guitar: [[1, 1], [2, .5], [3, .3], [4, .12]], piano: [[1, 1], [2, .35], [3, .15], [5, .05]], bell: [[1, 1], [2.76, .35], [5.4, .12]] };
+const PLUCK_LEN = { harp: 1.6, marimba: .45, guitar: 1.1, piano: 1.3, bell: 2.2 };
+function musPluck(a, dest, f, t, vol, kind = 'harp') {
+  const L = PLUCK_LEN[kind];
+  PLUCKS[kind].forEach(([k, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + L / Math.sqrt(k)); o.connect(g); g.connect(dest); o.start(t); o.stop(t + L + 0.1); });
 }
 function musNoise(a, t, dur, vol, hp) {
   if (!MUS.noise) { const b = a.createBuffer(1, a.sampleRate * 0.5, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; MUS.noise = b; }
   const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = MUS.noise; f.type = 'bandpass'; f.frequency.value = hp; f.Q.value = 1.2;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); src.connect(f); f.connect(g); g.connect(MUS.filt); src.start(t); src.stop(t + dur + 0.05);
 }
+function musKick(a, t, vol) { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(MUS.filt); o.start(t); o.stop(t + 0.25); }
 function musStep(a, step, t) {
-  const e = 60 / MUS.bpm / 2, bar = Math.floor(step / 8) % 8, pos = step % 8, [root, chord] = CHORDS[bar], st = S.stage || 1, out = MUS.filt;
-  // Fläche: ganzer Takt, jede Stimme aus zwei leicht verstimmten Oszillatoren
-  if (pos === 0) chord.forEach((m, i) => { [-4, 4].forEach(c => musVoice(a, out, 'triangle', mtof(m) * Math.pow(2, c / 1200), t + i * 0.03, e * 7.4, 0.032, 0.5, 0, 0.9)); });
-  // Bass: weich auf 1 und 3, Quinte als Durchgang
-  if (pos === 0) musVoice(a, out, 'sine', mtof(root), t, e * 3.6, 0.26, 0.03, 0, 0.3);
-  if (pos === 4) musVoice(a, out, 'sine', mtof(root + 7), t, e * 3.4, 0.2, 0.03, 0, 0.3);
-  // Harfen-Arpeggio durch den Akkord
-  const arp = [0, 1, 2, 3, 2, 1, 2, 3][pos]; musPluck(a, out, mtof(chord[arp] + (pos === 3 || pos === 7 ? 12 : 0)), t, pos % 2 ? 0.045 : 0.06);
-  // Melodie (Flöte) ab Stufe 2 – in Stufe 1 jede zweite Runde
-  if (st >= 2 || MUS.loop % 2 === 1) {
-    const mel = MUS.loop % 2 ? MEL_B : MEL_A, s64 = step % 64;
-    mel.forEach(([p, m, len]) => { if (p !== s64) return;
-      musVoice(a, out, 'sine', mtof(m), t, e * len * 0.9, 0.085, 0.06, 3.5, 0.35); musVoice(a, out, 'triangle', mtof(m * 1), t, e * len * 0.9, 0.018, 0.06, 3.5, 0.35);
-      if (st >= 3) { const below = chord.filter(c => c + 12 < m).pop(); if (below) musVoice(a, out, 'sine', mtof(below + 12), t + 0.02, e * len * 0.9, 0.045, 0.08, 3, 0.35); } });
-  }
-  // Leiser Shaker ab Stufe 4, sanfter Puls ab Stufe 3
-  if (st >= 4) musNoise(a, t, 0.09, pos % 2 ? 0.012 : 0.02, 6500);
-  if (st >= 3 && pos === 0) musVoice(a, out, 'sine', 70, t, 0.12, 0.12, 0.005, 0, 0.1);
+  const so = MUS.song || SONGS[3], e = 60 / so.bpm / 2, bar = Math.floor(step / 8) % 8, pos = step % 8, [root, chord] = so.chords[bar], out = MUS.filt;
+  // Fläche (ganzer Takt, je Stimme zwei leicht verstimmte Oszillatoren)
+  if (pos === 0) chord.forEach((m, i) => { [-4, 4].forEach(c => musVoice(a, out, so.pad[0], mtof(m) * Math.pow(2, c / 1200), t + i * 0.03, e * 7.4, so.pad[1], 0.5, 0, 0.9)); });
+  // Bass
+  const nextRoot = so.chords[(bar + 1) % 8][0];
+  if (so.bass === 'half') { if (pos === 0) musVoice(a, out, 'sine', mtof(root), t, e * 3.6, 0.26, 0.03, 0, 0.3); if (pos === 4) musVoice(a, out, 'sine', mtof(root + 7), t, e * 3.4, 0.2, 0.03, 0, 0.3); }
+  if (so.bass === 'walk' && pos % 2 === 0) { const q = pos / 2, third = chord.some(n => (n - root) % 12 === 3) ? 3 : 4; musVoice(a, out, 'triangle', mtof([root, root + third, root + 7, nextRoot + (nextRoot > root ? -1 : 1)][q]), t, e * 1.7, 0.24, 0.01, 0, 0.15); }
+  if (so.bass === 'eighth') musVoice(a, out, 'triangle', mtof(root + (pos === 6 ? 7 : 0)), t, e * 0.8, pos % 2 ? 0.13 : 0.2, 0.008, 0, 0.08);
+  // Begleitung (Arpeggio)
+  const [kind, pat, av] = so.arp, n = chord[pat[pos]] + (kind === 'marimba' || kind === 'bell' ? 12 : 0);
+  if (kind === 'piano') { if (pos % 2 === 0) chord.forEach((m, i) => musPluck(a, out, mtof(m), t + i * 0.004, av * 0.55, 'piano')); }
+  else musPluck(a, out, mtof(n + (pos === 3 || pos === 7 ? 12 : 0)), t, pos % 2 ? av * 0.75 : av, kind);
+  // Melodie (Teil A / B im Wechsel), ab der zweiten Runde mit zweiter Stimme
+  const mel = so.mel[MUS.loop % 2], s64 = step % 64;
+  mel.forEach(([p, m, len]) => { if (p !== s64) return;
+    const d = e * len * 0.9;
+    if (so.lead === 'flute') { musVoice(a, out, 'sine', mtof(m), t, d, 0.085, 0.06, 3.5, 0.35); musVoice(a, out, 'triangle', mtof(m), t, d, 0.018, 0.06, 3.5, 0.35); }
+    if (so.lead === 'harmonica') { musVoice(a, out, 'square', mtof(m), t, d, 0.022, 0.04, 5, 0.25); musVoice(a, out, 'sine', mtof(m), t, d, 0.06, 0.04, 5, 0.25); }
+    if (so.lead === 'synth') { musVoice(a, out, 'sawtooth', mtof(m), t, d, 0.022, 0.02, 2.5, 0.2); musVoice(a, out, 'sine', mtof(m - 12), t, d, 0.05, 0.02, 0, 0.2); }
+    if (so.lead === 'bell') musPluck(a, out, mtof(m), t, 0.11, 'bell');
+    if (MUS.loop >= 1) { const below = chord.filter(c => c + 12 < m).pop(); if (below) musVoice(a, out, 'sine', mtof(below + 12), t + 0.02, d, 0.04, 0.08, 3, 0.35); }
+  });
+  // Rhythmus
+  if (so.drums === 'brush') { if (pos === 2 || pos === 6) musNoise(a, t, 0.22, 0.03, 1800); musNoise(a, t, 0.05, pos % 2 ? 0.01 : 0.016, 6000); }
+  if (so.drums === 'shaker') musNoise(a, t, 0.08, pos % 2 ? 0.012 : 0.022, 6500);
+  if (so.drums === 'pulse' && pos === 0) musKick(a, t, 0.16);
+  if (so.drums === 'groove') { if (pos === 0 || pos === 4) musKick(a, t, 0.28); if (pos === 2 || pos === 6) musNoise(a, t, 0.16, 0.05, 2200); musNoise(a, t, 0.04, 0.014, 8000); }
 }
 function musTick() {
   const a = actx; if (!a || !MUS.master) return;
-  const e = 60 / MUS.bpm / 2;
   while (MUS.next < a.currentTime + 0.3) {
-    musStep(a, MUS.step, MUS.next);
+    const want = SONGS[Math.min(5, S.stage || 1)];
+    if (MUS.song !== want && MUS.step % 8 === 0) { MUS.song = want; MUS.step = 0; MUS.loop = 0; if (MUS.delay) MUS.delay.delayTime.setValueAtTime(60 / want.bpm * 0.75, a.currentTime); }
+    const so = MUS.song || want, e = 60 / so.bpm / 2, pos = MUS.step % 8, offset = pos % 2 ? (so.swing - 0.5) * 2 * e : 0;
+    musStep(a, MUS.step, MUS.next + offset);
     MUS.next += e; MUS.step++; if (MUS.step % 64 === 0) MUS.loop++;
   }
   MUS.filt.frequency.setTargetAtTime(S.weather === 'regen' ? 1600 : 6000, a.currentTime, 1.5);
@@ -590,13 +681,13 @@ function musTick() {
 function musicStart() {
   if (!musicOn() || MUS.timer) return;
   const a = audio(); if (!a) return;
+  MUS.song = SONGS[Math.min(5, S.stage || 1)];
   MUS.master = a.createGain(); MUS.master.gain.value = 0.0001; MUS.master.gain.exponentialRampToValueAtTime(0.9, a.currentTime + 1.5);
   MUS.filt = a.createBiquadFilter(); MUS.filt.type = 'lowpass'; MUS.filt.frequency.value = 6000;
-  // Echo für Raum
-  const dl = a.createDelay(1), fb = a.createGain(), wet = a.createGain(); dl.delayTime.value = 60 / MUS.bpm * 0.75; fb.gain.value = 0.28; wet.gain.value = 0.22;
+  const dl = a.createDelay(1), fb = a.createGain(), wet = a.createGain(); dl.delayTime.value = 60 / MUS.song.bpm * 0.75; fb.gain.value = 0.28; wet.gain.value = 0.22; MUS.delay = dl;
   MUS.filt.connect(MUS.master); MUS.filt.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(MUS.master);
   MUS.master.connect(a.destination);
-  MUS.next = a.currentTime + 0.1; MUS.step = 0; MUS.timer = setInterval(musTick, 80);
+  MUS.next = a.currentTime + 0.1; MUS.step = 0; MUS.loop = 0; MUS.timer = setInterval(musTick, 80);
 }
 function musicStop() {
   if (MUS.timer) { clearInterval(MUS.timer); MUS.timer = null; }
@@ -673,7 +764,7 @@ function checkAch() {
   ACH.forEach(a => {
     if (S.ach[a.id] || a.val() < a.goal) return;
     S.ach[a.id] = Date.now(); S.korken += a.rew;
-    toast(`Erfolg freigeschaltet: ${a.name} (+${a.rew} Kronkorken)`); sfx('ach');
+    toast(`Erfolg freigeschaltet: ${a.name} (+${a.rew} Kronkorken)`); sfx('ach'); gpgUnlock(a.id);
   });
 }
 const nextBonAch = () => ACH.find(a => a.g === 'Bon' && !(S.ach && S.ach[a.id]));
@@ -1237,7 +1328,7 @@ function bizExtras() {
 }
 // ---------- Tutorial ----------
 const TUT = [
-  { text: 'Hey, ich bin Kalle! Tippe auf die Flaschen auf dem Gehweg.', done: () => S.stats.bottles >= 5, hl: null },
+  { get text() { return `Hey, ich bin ${S.name}! Tippe auf die Flaschen auf dem Gehweg.`; }, done: () => S.stats.bottles >= 5, hl: null },
   { text: 'Super! Jetzt unten auf „Pfand abgeben“ – oder direkt auf den Automaten.', done: () => (S.stats.deposits || 0) >= 1 || S.bon > 0, hl: 'cta' },
   { text: 'Löse den Bon ein, dann ist das Geld deins. Du kannst ihn auch wachsen lassen – das gibt Erfolge!', done: () => S.stats.bons >= 1, hl: 'cta' },
   { text: 'Hunger und Kälte bremsen mich. Im Shop gibt es Brötchen, Tee und einen Rucksack.', done: () => ui.visitedShop, hl: 'shop' },
@@ -1255,7 +1346,7 @@ function tutHighlight() {
   if (hl === 'cta') { const c = $('cta'); if (c) c.parentElement.classList.add('pulse'); }
   if (hl === 'shop') { const t = document.querySelector('.tab[data-t="shop"]'); if (t) t.classList.add('pulse'); }
 }
-const streetKey = () => `${S.weather}|${!!S.activity}|${!!S.dog}|${dogHappy()}|${S.owned.join(',')}|${S.stage}|${S.satt < 25}|${S.warm < 25}|${Object.keys(S.gens || {}).join(',')}|${S.tut}`;
+const streetKey = () => `${S.name}|${S.dog ? S.dog.name : ''}|${S.weather}|${!!S.activity}|${!!S.dog}|${dogHappy()}|${S.owned.join(',')}|${S.stage}|${S.satt < 25}|${S.warm < 25}|${Object.keys(S.gens || {}).join(',')}|${S.tut}`;
 const cardsKey = () => `${S.satt < 25}|${S.warm < 25}|${dogHappy()}|${S.daily ? S.daily.tasks.map(t => t.done ? 1 : Math.floor(t.prog / 5)).join('') : ''}|${S.level}|${Math.floor(S.money)}|${S.stage}|${!!S.activity}|${S.korken}`;
 const ctaText = () => { const n = totalBottles(); return n ? `Pfand abgeben · ${n}` : S.bon > 0 ? `Bon einlösen · ${eur(S.bon)}` : 'Flaschen sammeln'; };
 function dogSvg() {
@@ -1650,7 +1741,7 @@ const W3_LOCS = [
   { name: 'Bahnhofsvorplatz', sky: ['#14214a', '#3a4f8a', '#f0a070'], fog: '#3a4a7a', sun: '#ffd0a0', sunI: .85, hemi: '#a8b8f0' },
   { name: 'PFANDWERK-Laden', sky: ['#2b1b55', '#7a3a7a', '#f09a5c'], fog: '#6a3a6e', sun: '#ffc08a', sunI: .95, hemi: '#c9a0e8' },
   { name: 'Firmensitz', sky: ['#2a5a9a', '#6a9ad0', '#f6c88a'], fog: '#8aa0c8', sun: '#ffe2b0', sunI: 1.15, hemi: '#d0e0ff' },
-  { name: 'Villa der Kalle-Stiftung', sky: ['#3a1d5a', '#c0507a', '#ffd08a'], fog: '#a05a7a', sun: '#ffd09a', sunI: 1.05, hemi: '#f0c0d8' }
+  { name: 'Villa der Stiftung', sky: ['#3a1d5a', '#c0507a', '#ffd08a'], fog: '#a05a7a', sun: '#ffd09a', sunI: 1.05, hemi: '#f0c0d8' }
 ];
 function w3skyTex(c) {
   const k = 'sky' + c.join(); if (W3.tex[k]) return W3.tex[k];
@@ -1659,13 +1750,14 @@ function w3skyTex(c) {
   return (W3.tex[k] = new THREE.CanvasTexture(cv));
 }
 function w3graffiti() {
-  if (W3.tex.graffiti) return W3.tex.graffiti;
+  const NM = (S.name || 'Kalle').toUpperCase().slice(0, 10), key = 'graffiti' + NM;
+  if (W3.tex[key]) return W3.tex[key];
   const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d');
   const cols = ['#e85a9a', '#5ad19a', '#ffd23f', '#2f80ed', '#ff8a1a'];
   for (let i = 0; i < 14; i++) { g.strokeStyle = cols[i % 5]; g.lineWidth = 10 + (i % 3) * 6; g.lineCap = 'round'; g.globalAlpha = .75; g.beginPath(); const x = (i * 83) % 1000, y = 60 + (i * 47) % 140; g.moveTo(x, y); g.bezierCurveTo(x + 40, y - 60, x + 90, y + 60, x + 140, y - 10); g.stroke(); }
   g.globalAlpha = 1; g.font = '150px "Lilita One", Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 14; g.strokeStyle = '#1f1622'; g.strokeText('KALLE', 520, 135); g.fillStyle = '#ffd23f'; g.fillText('KALLE', 520, 135);
-  return (W3.tex.graffiti = new THREE.CanvasTexture(cv));
+  g.font = `${NM.length > 7 ? 110 : 150}px "Lilita One", Arial Black, sans-serif`; g.lineWidth = 14; g.strokeStyle = '#1f1622'; g.strokeText(NM, 520, 135); g.fillStyle = '#ffd23f'; g.fillText(NM, 520, 135);
+  return (W3.tex[key] = new THREE.CanvasTexture(cv));
 }
 function w3location(p, st, has, obs) {
   const house = (x0, x1, h, col, trim) => { w3box(p, x1 - x0, h, 8, col, (x0 + x1) / 2, h / 2, -4); w3box(p, x1 - x0 + .3, .35, 8.3, trim, (x0 + x1) / 2, h + .17, -4); obs(x0, x1, -8, 0, 'Haus'); };
@@ -1717,7 +1809,7 @@ function w3location(p, st, has, obs) {
     w3add(p, new THREE.ConeGeometry(10.5, 2.4, 4), w3mat('#8a3a2a'), -2, 10.1, -4).rotation.y = Math.PI / 4;
     for (const x of [-8.5, -5.5, 1.5, 4.5]) { w3box(p, 1.6, 2.4, .08, '#ffe2a0', x, 1.6, .05, { basic: true }); w3box(p, 1.6, 2.4, .08, '#ffe2a0', x, 5.6, .05, { basic: true }); w3box(p, 1.9, .15, .3, '#c9b48a', x, .35, .12); }
     w3box(p, 7, .35, 2, '#e8e0d0', -2, .17, 1); for (const x of [-4.8, -2.9, -1.1, .8]) w3cyl(p, .28, .32, 3.4, 14, '#ffffff', x, 2.05, 1.7, { flatShading: false, roughness: .5 }); w3box(p, 7, .6, 2.2, '#f4efe6', -2, 4.05, 1); obs(-5.5, 1.5, 0, 2, 'Säulenportal');
-    w3box(p, 2, 3.2, .1, '#7a4a2a', -2, 1.95, .06); w3box(p, 4.6, .7, .12, '#1f1a2e', -2, 4.05, 2.14); w3label(p, 'KALLE-STIFTUNG', 4.4, .6, { fg: '#ffd23f', w: 1024, h: 160 }, -2, 4.05, 2.21);
+    w3box(p, 2, 3.2, .1, '#7a4a2a', -2, 1.95, .06); w3box(p, 4.6, .7, .12, '#1f1a2e', -2, 4.05, 2.14); w3label(p, ((S.name || 'Kalle').toUpperCase().slice(0, 12) + '-STIFTUNG'), 4.4, .6, { fg: '#ffd23f', w: 1024, h: 160 }, -2, 4.05, 2.21);
     for (const x of [-9.5, 5.5]) { w3cyl(p, .5, .4, .8, 10, '#c9b48a', x, .4, .8); w3cyl(p, .08, .12, 2.6, 6, '#7a5a3a', x, 2, .8); for (let i = 0; i < 6; i++) { const l = w3box(p, 1.5, .06, .4, '#3f8a3a', x + Math.cos(i) * .55, 3.3, .8 + Math.sin(i) * .55); l.rotation.y = i; l.rotation.z = -.4; } obs(x - .6, x + .6, .3, 1.3, 'Palme'); }
     W3.neon = null;
   }
@@ -2020,7 +2112,7 @@ function renderUnterwegs() {
   $('view').innerHTML = `${back}${head}${helperCard}<div class="card"><h3>Platz frei: ${Math.max(0, capacity() - totalBottles())} Flaschen</h3><p>Leere vorher deine Tasche am Automaten, sonst bleibt Pfand liegen.</p></div><h3 style="margin:14px 2px 6px">Reviere</h3>${rv}<h3 style="margin:14px 2px 6px">Jobs</h3>${jb}`;
 }
 function renderMehr() {
-  const subs = [['erfolge', 'Erfolge'], ['album', 'Album'], ['becher', 'Becher-Link'], ['hilfe', 'Hilfe'], ['dev', 'Dev & Balance']];
+  const subs = [['profil', 'Profil'], ['erfolge', 'Erfolge'], ['album', 'Album'], ['becher', 'Becher-Link'], ['hilfe', 'Hilfe'], ['dev', 'Dev & Balance']];
   let body = '';
   if (ui.moreSub === 'erfolge') {
     const done = ACH.filter(a => S.ach && S.ach[a.id]).length;
@@ -2037,9 +2129,14 @@ function renderMehr() {
   } else if (ui.moreSub === 'becher') {
     const done = S.becherDay === new Date().toISOString().slice(0, 10);
     body = `<div class="card"><h3>Becher-Link (Simulation)</h3><p>Im fertigen Spiel bekommt jeder einen Link: Freunde werfen per Klick Münzen in deinen Becher. Hier wird das einmal pro Tag simuliert.</p><button class="btn acc" data-a="share" style="width:100%" ${done ? 'disabled' : ''}>${done ? 'Heute schon geteilt' : 'Link kopieren und Bonus holen'}</button></div>`;
+  } else if (ui.moreSub === 'profil') {
+    body = `<div class="card"><h3>Namen</h3><p>Wie heißen deine Figur und dein Hund? Die Namen erscheinen im Spiel, z. B. am Graffiti und an der Stiftung.</p>
+      <label class="kv"><span>Figur</span></label><input id="pName" class="inp" maxlength="20" value="${esc(S.name)}">
+      ${S.dog ? `<label class="kv" style="margin-top:8px"><span>Hund</span></label><input id="pDog" class="inp" maxlength="16" value="${esc(S.dog.name)}">` : '<p style="color:var(--mute)">Einen Hund kannst du später aufnehmen und dann benennen.</p>'}
+      <button class="btn" data-a="saveNames" style="width:100%;margin-top:10px">Namen speichern</button></div>` + gpgCard();
   } else if (ui.moreSub === 'hilfe') {
     body = `<div class="card"><h3>So spielst du</h3><p>1. Sammle auf der Straße Flaschen, bis die Tüte voll ist.<br>2. Wirf sie am Automaten ein – schnell hintereinander gibt Kombo-Bonus – und löse den Bon ein.<br>3. Kauf Essen, Kleidung und einen Rucksack. Kleidung bringt Ansehen und Wärme.<br>4. Mit einem Instrument machst du Straßenmusik im Rhythmus-Spiel. Beim Schnorren wählst du 5, 15, 30 oder 60 Minuten – der Betrag zeigt sich am Ende.<br>5. Bei 1.100 € und 20 Ansehen steigst du zum Sammler-Profi auf: Reviere, Jobs, Album. Stufe 3 erreichst du mit 1.200 € und 60 Ansehen.<br>6. In Stufe 2 kannst du unter „Unterwegs“ Kumpel Ede einstellen, der nebenbei sammelt.<br>Nach 40 Flaschen läuft dir ein Hund zu – gefüttert findet er mehr Flaschen. Tagesaufgaben bringen Geld und Kronkorken; mit Kronkorken beendest du Ausflüge sofort. Jedes Level füllt die Energie auf.<br>7. Ab Stufe 3 kaufst du Geschäfte, die automatisch verdienen. Stufe 4: 25.000 € und 100 Ansehen, Stufe 5: 1 Mio. € und 150 Ansehen. Als Millionär kannst du eine Stiftung gründen und mit dauerhaftem Bonus neu starten.</p><p>Sättigung und Wärme sinken mit der Zeit. Sind sie niedrig, lädt Energie langsamer und du verdienst weniger – aber niemand stirbt.</p></div>
-    <div class="card"><button class="btn ghost" data-a="tutRestart" style="width:100%">Tutorial neu starten</button></div><div class="card"><h3>Changelog</h3><table><tr><td><b>v0.9.5 · Build 28</b> – 02.12.2026<br>Erste App-Version für Android und iOS (Capacitor): App-Symbol mit Kalle, Startbild, Zurück-Taste unter Android (schließt Fenster, wechselt zur Straße, legt die App sonst ab), sichere Ränder für Notch und Gestenleiste. Kalle ändert mit jeder Stufe sein Aussehen: Stufe 1 abgerissen (Strickmütze, geflickte Jacke, Pfandbeutel), Stufe 2 Sammler-Profi (grüne Mütze, Warnweste), Stufe 3 Ladenbesitzer (Schiebermütze, gestutzter Bart, grüne PFANDWERK-Schürze), Stufe 4 Unternehmer (Anzug, Krawatte, Aktenkoffer, Uhr), Stufe 5 Millionär (heller Anzug, Panamahut, Sonnenbrille, goldene Krawatte und Uhr). Kalles Augenbrauen freundlicher.</td><td></td></tr><tr><td><b>v0.9.4 · Build 27</b> – 02.12.2026<br>Jede Stufe hat einen eigenen Ort mit eigenem Himmel und Licht: Stufe 1 Hinterhof-Straße (Rollladen mit Graffiti, Getränkemarkt, Altglascontainer), Stufe 2 Bahnhofsvorplatz (Bahnhofshalle mit Uhr, die die echte Uhrzeit zeigt, Wartehäuschen, Fahrradständer), Stufe 3 eigener PFANDWERK-Laden mit Neonschrift, Stufe 4 Firmensitz (Glasbau „PFANDWERK GmbH“ und Recycling-Zentrum), Stufe 5 Villa der Kalle-Stiftung mit Säulenportal und Palmen. Alle Orte bestehen die Prüfung der Passanten-Wege. Der Hinweis „Tippe auf Flaschen“ verschwindet nach 40 gesammelten Flaschen, damit die Schilder frei sind.</td><td></td></tr><tr><td><b>v0.9.3 · Build 26</b> – 02.12.2026<br>Neue Hinweise: kleine Spiel-Pillen am unteren Rand der Szene statt großer Zettel über der Anzeige. Farbe und Symbol je nach Art (Fehler rot, Erfolg grün, Belohnung gold, Info blau). Gleiche Meldungen werden zusammengefasst (z. B. „Nicht genug Geld ×3“), höchstens zwei gleichzeitig, Antippen schließt sie.</td><td></td></tr><tr><td><b>v0.9.2 · Build 25</b> – 02.12.2026<br>Kalle, Hund und Passanten neu modelliert im Stil des Titelbilds: runde, weich schattierte 3D-Figuren mit großen Köpfen, Augen mit Glanzpunkt, Brauen, Nase und Lächeln. Kalle mit Strickmütze, Locken, Vollbart, Kapuzenpulli, brauner Jacke, fingerlosen Handschuhen, umgeschlagener Hose und Pfandbeutel; Hund mit Schlappohren, weißer Blesse und grünem Halsband mit Marke. Passanten mit eigenen Merkmalen (Mantel, Brille und Stock, Kapuze, Stirnband).</td><td></td></tr><tr><td><b>v0.9.1 · Build 24</b> – 02.12.2026<br>Echte 3D-Straße (three.js, Low-Poly) mit Licht, Schatten und Laternenlicht: Häuserzeile, PFANDWERK-Laden mit Neonschrift, Pfandautomat, Kiosk, Imbiss, Lastenrad, Transporter, fahrende Autos und 3D-Flaschen. Kalle, Hund und Passanten sind 3D-Figuren mit Lauf-Animation. Passanten laufen nur auf freien Gehweg-Spuren und kommen von außerhalb des Bildes – nicht mehr aus Hauswänden (automatisch geprüft). Ohne WebGL wird die isometrische Grafik gezeigt. Neue Musik „Abendlicht“: ruhig und harmonisch in D-Dur mit warmen Flächen, Harfen-Arpeggio, weichem Bass, Flöten-Melodie und Echo; deutlich lauter als vorher, startet spätestens beim ersten Tippen.</td><td></td></tr><tr><td><b>v0.9.0 · Build 23</b> – 02.12.2026<br>Neue isometrische 2,5D-Grafik: Straßenecke schräg von oben mit Häusern als Quadern (Licht und Schatten), Gehweg, Bordstein und Fahrbahn. Laden, Pfandautomat, Kiosk, Imbiss, Recycling-Container, Transporter und Lieferwagen stehen räumlich in der Szene. Figuren, Fahrzeuge und Gebäude haben einen gemeinsamen Maßstab (Mensch ≈ Türhöhe, Transporter etwas höher als ein Mensch) und verdecken sich richtig. Passanten laufen auf zwei Gehweg-Spuren, Pfützen bei Regen.</td><td></td></tr><tr><td><b>v0.8.3 · Build 22</b> – 02.12.2026<br>Proportionen korrigiert: Fahrzeuge und Lastenrad passen jetzt im Maßstab zu den Passanten am Gehweg (Transporter etwas größer als ein Mensch, Lastenrad hinten geparkt). Helfer Ede läuft vorne in Kalles Größe statt halb so groß.</td><td></td></tr><tr><td><b>v0.8.2 · Build 21</b> – 02.12.2026<br>Eigene Musik „Feierabend-Swing“: mehrstimmig und live erzeugt – E-Piano-Akkorde (4 Stimmen), laufender Kontrabass, Mundharmonika-Melodie in zwei Teilen und Besen-Schlagzeug im Swing. Das Arrangement wächst mit: ab Stufe 2 Melodie und mehr Akkorde, ab Stufe 3 zweite Melodiestimme und voller Bass-Drum. Bei Regen klingt die Musik gedämpfter. Lautsprecher-Knopf schaltet um: Musik + Geräusche → nur Geräusche → aus.</td><td></td></tr><tr><td><b>v0.8.1 · Build 20</b> – 02.12.2026<br>Neues Design für Passanten und Fahrzeuge: Passanten als echte Figuren (Frau mit Handtasche, Opa mit Stock und Hut, Mann mit Handy oder Joggerin) – bei Regen mit Schirm. Sammler-Team in Warnweste mit Mütze und Jutebeutel. Einkaufswagen mit Getränkekiste, Fahrradanhänger mit Plane und Speichenrädern. Neu sichtbar: Lastenrad neben Kalle, geparkter alter Transporter bzw. Lieferwagen der Flotte; Getränke-Lieferwagen mit drehenden Rädern.</td><td></td></tr><tr><td><b>v0.8.0 · Build 19</b> – 02.12.2026<br>Feinschliff nach Bewertung: Pfand mit einem Tipp abgeben (großer Knopf oder Automat in der Szene antippen), danach wird der Knopf zu „Bon einlösen“. Schlanke Kopfzeile: Level-Stern, Ressourcen und ein schmaler Pfandbon (Flaschen, Tasche, Bon). Hunger und Wärme jetzt in der Szene: kleine Anzeigen oben rechts, Kalle zittert bei Kälte und denkt bei Hunger an Brot. Ab Stufe 3 sieht man die Geschäfte auf der Straße (Kiosk, Imbiss, Recycling-Container, Lieferwagen, Sammler in grünen Westen). Neues Tutorial mit Kalle (5 Schritte, in der Hilfe neu startbar). Ton: Flaschenklirren, Automat, Münzen, Level und Erfolge (Lautsprecher-Knopf oben).</td><td></td></tr><tr><td><b>v0.7.1 · Build 18</b> – 02.12.2026<br>Balance auf 3–5 Std. aktive Spielzeit pro Stufe: Ziel Stufe 2 jetzt 1.100 € (vorher 500 €), Ziel Stufe 3 jetzt 1.200 € (vorher 2.500 €). Kumpel Ede sammelt 400 statt 60 Flaschen/Std., mit Lastenrad 1.000 statt 150 (jetzt 600 € statt 900 €). WG-Zimmer 800 € (vorher 1.500 €), Fahrradanhänger 600 € (vorher 900 €).</td><td></td></tr><tr><td><b>v0.7.0 · Build 17</b> – 02.12.2026<br>Stufen 3–5: Kleinunternehmer (Ziel 25.000 € / 100 Ansehen), Unternehmer (1 Mio. € / 150 Ansehen), Millionär. Neu: Geschäfte, die automatisch und offline verdienen (Sammler-Team, Kiosk, Imbiss, Getränkehandel, Recyclinghof +25 % Pfandwert, Mietwohnungen, Pfandautomaten-Kette) mit Kauf ×1/×10/Max und Ertrag ×2 ab 10/25/50/100 Stück; Lastenrad, Transporter, Lieferwagen-Flotte; Innenstadt-Tour; Maßanzug, Designer-Outfit; Einzimmerwohnung, Loft, Villa; Aktienmarkt; Stiftung als Neustart mit +10 % Einnahmen je Punkt.</td><td></td></tr><tr><td><b>v0.6.1 · Build 16</b> – 02.12.2026<br>Die Bereichs-Knöpfe in Shop und Mehr stehen jetzt in einem Raster über zwei Zeilen – alle sind sichtbar, kein seitliches Scrollen mehr.</td><td></td></tr><tr><td><b>v0.6.0 · Build 15</b> – 02.12.2026<br>Neu: 18 Erfolge mit Kronkorken-Belohnung (Mehr → Erfolge), darunter Bon-Erfolge für einen eingelösten Bon ab 5 €, 25 €, 100 €, 500 € und 1.000 €. Am Automaten zeigt eine Karte den nächsten Bon-Erfolg und wie viel noch fehlt.</td><td></td></tr><tr><td><b>v0.5.2 · Build 14</b> – 02.12.2026<br>Weniger Flaschen: höchstens 4 gleichzeitig auf der Straße, neue erscheinen nur noch alle 2,5 Sek. (vorher 8 und 1,2 Sek.). Ausgleich: Ab und zu liegt ein Jutebeutel mit 3–6 Flaschen herum.</td><td></td></tr><tr><td><b>v0.5.1 · Build 13</b> – 02.12.2026<br>Mehr Leben auf der Straße: Kalle atmet, blinzelt, winkt und hüpft beim Einsammeln; Flaschen fallen ins Bild und fliegen in die Tüte; Hund wedelt mit dem Schwanz; Passanten laufen vorbei; Laub fällt; Laterne, Leuchtschrift und Pfandautomat flackern und leuchten; Wolken ziehen, Sterne funkeln, Regen fällt sichtbar. Kalle sagt ab und zu etwas (z. B. wenn die Tüte voll ist). Die Szene wird nicht mehr bei jedem Euro neu aufgebaut, Animationen laufen dadurch flüssig durch.</td><td></td></tr><tr><td><b>v0.5.0 · Build 12</b> – 02.12.2026<br>Startbildschirm mit dem Kalle-Bild und „Spielen“. Neue, selbst gezeichnete Straßenszene im Abendlicht: Graffiti-Wand, Laterne, Laden mit Leuchtschrift, Kopfsteinpflaster, Pfandautomat mit grünem Leuchten. Kalle (Mütze, Bart, Hoodie) zeigt wieder gekaufte Jacke, Rucksack, Einkaufswagen, Anhänger und Gitarre; der Hund erscheint erst, wenn er dir zugelaufen ist.</td><td></td></tr><tr><td><b>v0.4.1 · Build 11</b> – 02.12.2026<br>Neue Pfandflaschen: PET-Flaschen mit Etikett und Glanz, Getränkedosen, grüne Glas-Mehrwegflaschen, braune Bügelverschlussflaschen und goldene Sammelflaschen mit Funkeln. Flaschen stehen oder liegen schräg und werfen Schatten.</td><td></td></tr><tr><td><b>v0.4.0 · Build 10</b> – 02.12.2026<br>Look an das Zielbild angepasst: Straßenszene aus dem Zielbild, Spielschrift Lilita One, Logo mit Banner, Ressourcen-Kapseln mit Plus-Knöpfen, Pfandbon als Papierzettel mit Strichcode und Textmarker, Fortschrittskarten mit Icons, glänzende Knöpfe, Tabs als farbige Kacheln. Großer Knopf wechselt zwischen „Flaschen sammeln“ und „Pfand abgeben“.</td><td></td></tr><tr><td><b>v0.3.0 · Build 9</b> – 02.12.2026<br>Nach der Stilvorlage: neue Kopfzeile mit Energie (inkl. Ladezeit), Geld und Kronkorken; Pfandbon zeigt Flaschen und Pfandsumme der Tasche; Level/XP, Aufstieg und Ansehen als Fortschrittskarten. Neu: Hund als Begleiter (mehr Flaschen, +5 Ansehen, mehr Sammelflaschen; Hundefutter im Shop), 3 Tagesaufgaben pro Tag, Karte „Nächstes Upgrade“, Level-Aufstieg füllt Energie und gibt Kronkorken, Kronkorken beenden Ausflüge und Schnorren sofort, Pfandautomat in der Straßenszene (antippbar), Hinweis-Punkt am Automat-Tab bei voller Tasche.</td><td></td></tr><tr><td><b>v0.2.0 · Build 8</b> – 02.12.2026<br>Neues Design „Feierabend“: Abendstraße mit Laterne und Silhouetten, Geld/Flaschen/Ansehen auf einem Pfandbon, Koralle als Akzent, Zahlen in Monospace. 5 statt 6 Tabs – „Unterwegs“ ist jetzt eine Karte auf der Straße. Großer Knopf „Zum Pfandautomaten“. Warnhinweis, wenn Sättigung oder Wärme niedrig sind.</td><td></td></tr><tr><td><b>v0.1.6 · Build 7</b> – 02.12.2026<br>Schnorren neu: Dauer wählbar (5, 15, 30, 60 Min.) wie bei den Ausflügen, der Betrag wird erst am Ende angezeigt. 5 Min. bringen ca. 2 € (mehr mit Ansehen, gutem Wetter), kurze Runden pro Minute am meisten. Läuft auch offline weiter.</td><td></td></tr><tr><td><b>v0.1.5 · Build 6</b> – 02.12.2026<br>Fix: Beim Schnorren war der Betrag erst nach erneutem Tippen sichtbar – die Meldung lag unten verdeckt. Hinweise erscheinen jetzt oben unter der Anzeige, und das Ergebnis steht zusätzlich direkt unter dem Schnorren-Knopf.</td><td></td></tr><tr><td><b>v0.1.4 · Build 5</b> – 02.12.2026<br>Straßenmusik ausbalanciert: Auftritt kostet 12 Energie, Instrumente ×1,1 / ×1,3 / ×1,8, Ansehen wirkt halb so stark, Musik-Fertigkeit +10 % pro Stufe – Musik lohnt sich, ohne das Sammeln zu ersetzen. Ziel Stufe 2 auf 2.500 € gesenkt. Neu: erster Helfer „Kumpel Ede“ (250 €, 60 Flaschen/Std.) und Ausbau mit Lastenrad (900 €, 150 Flaschen/Std.) – sammelt auch offline.</td><td></td></tr><tr><td><b>v0.1.3 · Build 4</b> – 02.12.2026<br>Fahrradanhänger fasst 350 Flaschen (Festival passt). Energie lädt schneller (1 Punkt pro 1,2 s): Stufe 1 dauert aktiv etwa 75 statt 130 Min. Ansehen aus Fundstücken und Becher-Link ist auf 10 begrenzt. Schnorren-Wartezeit zählt sichtbar herunter.</td><td></td></tr><tr><td><b>v0.1.2 · Build 3</b> – 02.12.2026<br>Jobs folgen derselben Kurve wie Ausflüge: Flyer 10 Min. = 8,00 €, Umzugshelfer 30 Min. = 22,72 €, Messe-Aushilfe 60 Min. = 43,89 € – kurze Jobs zahlen pro Minute am besten.</td><td></td></tr><tr><td><b>v0.1.1 · Build 2</b> – 02.12.2026<br>Ausflüge belohnen häufiges Spielen: 5 Min. = 30 Flaschen, 15 Min. = 85, 30 Min. = 165, 60 Min. = 318 – kurze Ausflüge bringen pro Minute am meisten. Stadion braucht jetzt den Fahrradanhänger.</td><td></td></tr><tr><td><b>v0.1.0 · Build 1</b> – 02.12.2026<br>Erster spielbarer Prototyp: Stufe 1–2, Straße, Pfandautomat mit Kombo, Straßenmusik-Rhythmusspiel, Schnorren, Shop (Essen, Kleidung, Transport, Wohnen, Instrumente, Lernen), Reviere & Jobs, Sammelalbum, Wetter, Zufallsereignisse, Becher, Offline-Ertrag, Becher-Link-Simulation, Dev-Panel.</td><td></td></tr></table></div>`;
+    <div class="card"><button class="btn ghost" data-a="tutRestart" style="width:100%">Tutorial neu starten</button></div><div class="card"><h3>Changelog</h3><table><tr><td><b>v0.9.6 · Build 29</b> – 02.12.2026<br>Eigene Musik je Stufe: „Hinterhof-Blues“ (a-Moll, Gitarre und Mundharmonika), „Unterwegs“ (G-Dur, Marimba, laufender Bass, Shaker), „Abendlicht“ (D-Dur, Harfe und Flöte), „Aufbruch“ (F-Dur, Klavier, treibender Bass und Beat), „Goldene Stunde“ (Es-Dur, Streicherflächen, Harfe und Glocken). Beim Aufstieg wechselt die Musik am nächsten Taktanfang. Namen frei wählbar: neuer Bereich „Profil“ unter Mehr zum Umbenennen von Figur und Hund; der Name erscheint im Tutorial, am Graffiti und an der Stiftung. Google Play Spiele (Android): automatische Anmeldung, Bestenlisten (Vermögen, Flaschen, Ansehen) und Erfolge – aktiv, sobald die IDs aus der Play Console eingetragen sind.</td><td></td></tr><tr><td><b>v0.9.5 · Build 28</b> – 02.12.2026<br>Erste App-Version für Android und iOS (Capacitor): App-Symbol mit Kalle, Startbild, Zurück-Taste unter Android (schließt Fenster, wechselt zur Straße, legt die App sonst ab), sichere Ränder für Notch und Gestenleiste. Kalle ändert mit jeder Stufe sein Aussehen: Stufe 1 abgerissen (Strickmütze, geflickte Jacke, Pfandbeutel), Stufe 2 Sammler-Profi (grüne Mütze, Warnweste), Stufe 3 Ladenbesitzer (Schiebermütze, gestutzter Bart, grüne PFANDWERK-Schürze), Stufe 4 Unternehmer (Anzug, Krawatte, Aktenkoffer, Uhr), Stufe 5 Millionär (heller Anzug, Panamahut, Sonnenbrille, goldene Krawatte und Uhr). Kalles Augenbrauen freundlicher.</td><td></td></tr><tr><td><b>v0.9.4 · Build 27</b> – 02.12.2026<br>Jede Stufe hat einen eigenen Ort mit eigenem Himmel und Licht: Stufe 1 Hinterhof-Straße (Rollladen mit Graffiti, Getränkemarkt, Altglascontainer), Stufe 2 Bahnhofsvorplatz (Bahnhofshalle mit Uhr, die die echte Uhrzeit zeigt, Wartehäuschen, Fahrradständer), Stufe 3 eigener PFANDWERK-Laden mit Neonschrift, Stufe 4 Firmensitz (Glasbau „PFANDWERK GmbH“ und Recycling-Zentrum), Stufe 5 Villa der Kalle-Stiftung mit Säulenportal und Palmen. Alle Orte bestehen die Prüfung der Passanten-Wege. Der Hinweis „Tippe auf Flaschen“ verschwindet nach 40 gesammelten Flaschen, damit die Schilder frei sind.</td><td></td></tr><tr><td><b>v0.9.3 · Build 26</b> – 02.12.2026<br>Neue Hinweise: kleine Spiel-Pillen am unteren Rand der Szene statt großer Zettel über der Anzeige. Farbe und Symbol je nach Art (Fehler rot, Erfolg grün, Belohnung gold, Info blau). Gleiche Meldungen werden zusammengefasst (z. B. „Nicht genug Geld ×3“), höchstens zwei gleichzeitig, Antippen schließt sie.</td><td></td></tr><tr><td><b>v0.9.2 · Build 25</b> – 02.12.2026<br>Kalle, Hund und Passanten neu modelliert im Stil des Titelbilds: runde, weich schattierte 3D-Figuren mit großen Köpfen, Augen mit Glanzpunkt, Brauen, Nase und Lächeln. Kalle mit Strickmütze, Locken, Vollbart, Kapuzenpulli, brauner Jacke, fingerlosen Handschuhen, umgeschlagener Hose und Pfandbeutel; Hund mit Schlappohren, weißer Blesse und grünem Halsband mit Marke. Passanten mit eigenen Merkmalen (Mantel, Brille und Stock, Kapuze, Stirnband).</td><td></td></tr><tr><td><b>v0.9.1 · Build 24</b> – 02.12.2026<br>Echte 3D-Straße (three.js, Low-Poly) mit Licht, Schatten und Laternenlicht: Häuserzeile, PFANDWERK-Laden mit Neonschrift, Pfandautomat, Kiosk, Imbiss, Lastenrad, Transporter, fahrende Autos und 3D-Flaschen. Kalle, Hund und Passanten sind 3D-Figuren mit Lauf-Animation. Passanten laufen nur auf freien Gehweg-Spuren und kommen von außerhalb des Bildes – nicht mehr aus Hauswänden (automatisch geprüft). Ohne WebGL wird die isometrische Grafik gezeigt. Neue Musik „Abendlicht“: ruhig und harmonisch in D-Dur mit warmen Flächen, Harfen-Arpeggio, weichem Bass, Flöten-Melodie und Echo; deutlich lauter als vorher, startet spätestens beim ersten Tippen.</td><td></td></tr><tr><td><b>v0.9.0 · Build 23</b> – 02.12.2026<br>Neue isometrische 2,5D-Grafik: Straßenecke schräg von oben mit Häusern als Quadern (Licht und Schatten), Gehweg, Bordstein und Fahrbahn. Laden, Pfandautomat, Kiosk, Imbiss, Recycling-Container, Transporter und Lieferwagen stehen räumlich in der Szene. Figuren, Fahrzeuge und Gebäude haben einen gemeinsamen Maßstab (Mensch ≈ Türhöhe, Transporter etwas höher als ein Mensch) und verdecken sich richtig. Passanten laufen auf zwei Gehweg-Spuren, Pfützen bei Regen.</td><td></td></tr><tr><td><b>v0.8.3 · Build 22</b> – 02.12.2026<br>Proportionen korrigiert: Fahrzeuge und Lastenrad passen jetzt im Maßstab zu den Passanten am Gehweg (Transporter etwas größer als ein Mensch, Lastenrad hinten geparkt). Helfer Ede läuft vorne in Kalles Größe statt halb so groß.</td><td></td></tr><tr><td><b>v0.8.2 · Build 21</b> – 02.12.2026<br>Eigene Musik „Feierabend-Swing“: mehrstimmig und live erzeugt – E-Piano-Akkorde (4 Stimmen), laufender Kontrabass, Mundharmonika-Melodie in zwei Teilen und Besen-Schlagzeug im Swing. Das Arrangement wächst mit: ab Stufe 2 Melodie und mehr Akkorde, ab Stufe 3 zweite Melodiestimme und voller Bass-Drum. Bei Regen klingt die Musik gedämpfter. Lautsprecher-Knopf schaltet um: Musik + Geräusche → nur Geräusche → aus.</td><td></td></tr><tr><td><b>v0.8.1 · Build 20</b> – 02.12.2026<br>Neues Design für Passanten und Fahrzeuge: Passanten als echte Figuren (Frau mit Handtasche, Opa mit Stock und Hut, Mann mit Handy oder Joggerin) – bei Regen mit Schirm. Sammler-Team in Warnweste mit Mütze und Jutebeutel. Einkaufswagen mit Getränkekiste, Fahrradanhänger mit Plane und Speichenrädern. Neu sichtbar: Lastenrad neben Kalle, geparkter alter Transporter bzw. Lieferwagen der Flotte; Getränke-Lieferwagen mit drehenden Rädern.</td><td></td></tr><tr><td><b>v0.8.0 · Build 19</b> – 02.12.2026<br>Feinschliff nach Bewertung: Pfand mit einem Tipp abgeben (großer Knopf oder Automat in der Szene antippen), danach wird der Knopf zu „Bon einlösen“. Schlanke Kopfzeile: Level-Stern, Ressourcen und ein schmaler Pfandbon (Flaschen, Tasche, Bon). Hunger und Wärme jetzt in der Szene: kleine Anzeigen oben rechts, Kalle zittert bei Kälte und denkt bei Hunger an Brot. Ab Stufe 3 sieht man die Geschäfte auf der Straße (Kiosk, Imbiss, Recycling-Container, Lieferwagen, Sammler in grünen Westen). Neues Tutorial mit Kalle (5 Schritte, in der Hilfe neu startbar). Ton: Flaschenklirren, Automat, Münzen, Level und Erfolge (Lautsprecher-Knopf oben).</td><td></td></tr><tr><td><b>v0.7.1 · Build 18</b> – 02.12.2026<br>Balance auf 3–5 Std. aktive Spielzeit pro Stufe: Ziel Stufe 2 jetzt 1.100 € (vorher 500 €), Ziel Stufe 3 jetzt 1.200 € (vorher 2.500 €). Kumpel Ede sammelt 400 statt 60 Flaschen/Std., mit Lastenrad 1.000 statt 150 (jetzt 600 € statt 900 €). WG-Zimmer 800 € (vorher 1.500 €), Fahrradanhänger 600 € (vorher 900 €).</td><td></td></tr><tr><td><b>v0.7.0 · Build 17</b> – 02.12.2026<br>Stufen 3–5: Kleinunternehmer (Ziel 25.000 € / 100 Ansehen), Unternehmer (1 Mio. € / 150 Ansehen), Millionär. Neu: Geschäfte, die automatisch und offline verdienen (Sammler-Team, Kiosk, Imbiss, Getränkehandel, Recyclinghof +25 % Pfandwert, Mietwohnungen, Pfandautomaten-Kette) mit Kauf ×1/×10/Max und Ertrag ×2 ab 10/25/50/100 Stück; Lastenrad, Transporter, Lieferwagen-Flotte; Innenstadt-Tour; Maßanzug, Designer-Outfit; Einzimmerwohnung, Loft, Villa; Aktienmarkt; Stiftung als Neustart mit +10 % Einnahmen je Punkt.</td><td></td></tr><tr><td><b>v0.6.1 · Build 16</b> – 02.12.2026<br>Die Bereichs-Knöpfe in Shop und Mehr stehen jetzt in einem Raster über zwei Zeilen – alle sind sichtbar, kein seitliches Scrollen mehr.</td><td></td></tr><tr><td><b>v0.6.0 · Build 15</b> – 02.12.2026<br>Neu: 18 Erfolge mit Kronkorken-Belohnung (Mehr → Erfolge), darunter Bon-Erfolge für einen eingelösten Bon ab 5 €, 25 €, 100 €, 500 € und 1.000 €. Am Automaten zeigt eine Karte den nächsten Bon-Erfolg und wie viel noch fehlt.</td><td></td></tr><tr><td><b>v0.5.2 · Build 14</b> – 02.12.2026<br>Weniger Flaschen: höchstens 4 gleichzeitig auf der Straße, neue erscheinen nur noch alle 2,5 Sek. (vorher 8 und 1,2 Sek.). Ausgleich: Ab und zu liegt ein Jutebeutel mit 3–6 Flaschen herum.</td><td></td></tr><tr><td><b>v0.5.1 · Build 13</b> – 02.12.2026<br>Mehr Leben auf der Straße: Kalle atmet, blinzelt, winkt und hüpft beim Einsammeln; Flaschen fallen ins Bild und fliegen in die Tüte; Hund wedelt mit dem Schwanz; Passanten laufen vorbei; Laub fällt; Laterne, Leuchtschrift und Pfandautomat flackern und leuchten; Wolken ziehen, Sterne funkeln, Regen fällt sichtbar. Kalle sagt ab und zu etwas (z. B. wenn die Tüte voll ist). Die Szene wird nicht mehr bei jedem Euro neu aufgebaut, Animationen laufen dadurch flüssig durch.</td><td></td></tr><tr><td><b>v0.5.0 · Build 12</b> – 02.12.2026<br>Startbildschirm mit dem Kalle-Bild und „Spielen“. Neue, selbst gezeichnete Straßenszene im Abendlicht: Graffiti-Wand, Laterne, Laden mit Leuchtschrift, Kopfsteinpflaster, Pfandautomat mit grünem Leuchten. Kalle (Mütze, Bart, Hoodie) zeigt wieder gekaufte Jacke, Rucksack, Einkaufswagen, Anhänger und Gitarre; der Hund erscheint erst, wenn er dir zugelaufen ist.</td><td></td></tr><tr><td><b>v0.4.1 · Build 11</b> – 02.12.2026<br>Neue Pfandflaschen: PET-Flaschen mit Etikett und Glanz, Getränkedosen, grüne Glas-Mehrwegflaschen, braune Bügelverschlussflaschen und goldene Sammelflaschen mit Funkeln. Flaschen stehen oder liegen schräg und werfen Schatten.</td><td></td></tr><tr><td><b>v0.4.0 · Build 10</b> – 02.12.2026<br>Look an das Zielbild angepasst: Straßenszene aus dem Zielbild, Spielschrift Lilita One, Logo mit Banner, Ressourcen-Kapseln mit Plus-Knöpfen, Pfandbon als Papierzettel mit Strichcode und Textmarker, Fortschrittskarten mit Icons, glänzende Knöpfe, Tabs als farbige Kacheln. Großer Knopf wechselt zwischen „Flaschen sammeln“ und „Pfand abgeben“.</td><td></td></tr><tr><td><b>v0.3.0 · Build 9</b> – 02.12.2026<br>Nach der Stilvorlage: neue Kopfzeile mit Energie (inkl. Ladezeit), Geld und Kronkorken; Pfandbon zeigt Flaschen und Pfandsumme der Tasche; Level/XP, Aufstieg und Ansehen als Fortschrittskarten. Neu: Hund als Begleiter (mehr Flaschen, +5 Ansehen, mehr Sammelflaschen; Hundefutter im Shop), 3 Tagesaufgaben pro Tag, Karte „Nächstes Upgrade“, Level-Aufstieg füllt Energie und gibt Kronkorken, Kronkorken beenden Ausflüge und Schnorren sofort, Pfandautomat in der Straßenszene (antippbar), Hinweis-Punkt am Automat-Tab bei voller Tasche.</td><td></td></tr><tr><td><b>v0.2.0 · Build 8</b> – 02.12.2026<br>Neues Design „Feierabend“: Abendstraße mit Laterne und Silhouetten, Geld/Flaschen/Ansehen auf einem Pfandbon, Koralle als Akzent, Zahlen in Monospace. 5 statt 6 Tabs – „Unterwegs“ ist jetzt eine Karte auf der Straße. Großer Knopf „Zum Pfandautomaten“. Warnhinweis, wenn Sättigung oder Wärme niedrig sind.</td><td></td></tr><tr><td><b>v0.1.6 · Build 7</b> – 02.12.2026<br>Schnorren neu: Dauer wählbar (5, 15, 30, 60 Min.) wie bei den Ausflügen, der Betrag wird erst am Ende angezeigt. 5 Min. bringen ca. 2 € (mehr mit Ansehen, gutem Wetter), kurze Runden pro Minute am meisten. Läuft auch offline weiter.</td><td></td></tr><tr><td><b>v0.1.5 · Build 6</b> – 02.12.2026<br>Fix: Beim Schnorren war der Betrag erst nach erneutem Tippen sichtbar – die Meldung lag unten verdeckt. Hinweise erscheinen jetzt oben unter der Anzeige, und das Ergebnis steht zusätzlich direkt unter dem Schnorren-Knopf.</td><td></td></tr><tr><td><b>v0.1.4 · Build 5</b> – 02.12.2026<br>Straßenmusik ausbalanciert: Auftritt kostet 12 Energie, Instrumente ×1,1 / ×1,3 / ×1,8, Ansehen wirkt halb so stark, Musik-Fertigkeit +10 % pro Stufe – Musik lohnt sich, ohne das Sammeln zu ersetzen. Ziel Stufe 2 auf 2.500 € gesenkt. Neu: erster Helfer „Kumpel Ede“ (250 €, 60 Flaschen/Std.) und Ausbau mit Lastenrad (900 €, 150 Flaschen/Std.) – sammelt auch offline.</td><td></td></tr><tr><td><b>v0.1.3 · Build 4</b> – 02.12.2026<br>Fahrradanhänger fasst 350 Flaschen (Festival passt). Energie lädt schneller (1 Punkt pro 1,2 s): Stufe 1 dauert aktiv etwa 75 statt 130 Min. Ansehen aus Fundstücken und Becher-Link ist auf 10 begrenzt. Schnorren-Wartezeit zählt sichtbar herunter.</td><td></td></tr><tr><td><b>v0.1.2 · Build 3</b> – 02.12.2026<br>Jobs folgen derselben Kurve wie Ausflüge: Flyer 10 Min. = 8,00 €, Umzugshelfer 30 Min. = 22,72 €, Messe-Aushilfe 60 Min. = 43,89 € – kurze Jobs zahlen pro Minute am besten.</td><td></td></tr><tr><td><b>v0.1.1 · Build 2</b> – 02.12.2026<br>Ausflüge belohnen häufiges Spielen: 5 Min. = 30 Flaschen, 15 Min. = 85, 30 Min. = 165, 60 Min. = 318 – kurze Ausflüge bringen pro Minute am meisten. Stadion braucht jetzt den Fahrradanhänger.</td><td></td></tr><tr><td><b>v0.1.0 · Build 1</b> – 02.12.2026<br>Erster spielbarer Prototyp: Stufe 1–2, Straße, Pfandautomat mit Kombo, Straßenmusik-Rhythmusspiel, Schnorren, Shop (Essen, Kleidung, Transport, Wohnen, Instrumente, Lernen), Reviere & Jobs, Sammelalbum, Wetter, Zufallsereignisse, Becher, Offline-Ertrag, Becher-Link-Simulation, Dev-Panel.</td><td></td></tr></table></div>`;
   } else {
     const perH = S.earnLog.reduce((a, e) => a + e[1], 0) / Math.max(60, Math.min(600, S.gameTime)) * 3600;
     body = `<div class="card"><h3>Balance-Werte</h3><table>
@@ -2203,6 +2300,11 @@ const ACTIONS = {
   export: () => { const t = JSON.stringify(S); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Spielstand kopiert.'), () => toast('Kopieren nicht erlaubt.')); else toast('Kopieren nicht verfügbar.'); },
   reset: () => modal(`<h2>Neu starten?</h2><p>Der ganze Spielstand wird gelöscht.</p><div class="grid2"><button class="btn ghost" data-a="close">Abbrechen</button><button class="btn acc" data-a="resetYes">Löschen</button></div>`),
   resetYes: () => { S = newState(); ui.tab = 'strasse'; ui.gig = null; save(); closeModal(); intro(); render(); },
+  saveNames: () => { const n = ($('pName').value || '').trim().slice(0, 20); if (n) S.name = n; if (S.dog && $('pDog')) { const d = ($('pDog').value || '').trim().slice(0, 16); if (d) S.dog.name = d; } save(); toast('Namen gespeichert'); render(); },
+  gpgSignIn: () => { gpgSignIn(true).then(render); },
+  gpgBoards: () => { if (GPG.signed && GPG.P) GPG.P.showAllLeaderboards().catch(() => toast('Bestenlisten nicht verfügbar')); },
+  gpgAch: () => { if (GPG.signed && GPG.P) GPG.P.showAchievements().catch(() => toast('Erfolge nicht verfügbar')); },
+  gpgName: () => { if (GPG.name) { S.name = GPG.name.slice(0, 20); save(); toast(`Name übernommen: ${S.name}`); render(); } },
   start: () => { const v = ($('nameIn').value || '').trim().slice(0, 20); S.name = v || 'Kalle'; S.intro = true; closeModal(); save(); render(); }
 };
 document.addEventListener('click', e => {
@@ -2216,6 +2318,8 @@ function intro() {
 
 // ---------- Start ----------
 const loaded = load();
+setTimeout(() => { gpgInit().then(() => { if (ui.tab === 'mehr') render(); }); }, 1500);
+setInterval(() => gpgSync(false), 30000);
 if (loaded) {
   const away = (Date.now() - S.lastSave) / 1000;
   if (away > 60 && S.intro) {
@@ -2265,8 +2369,8 @@ try {
     save(); CapApp.minimizeApp ? CapApp.minimizeApp() : CapApp.exitApp();
   });
 } catch (e) { /* kein Capacitor */ }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); musicStop(); if (actx && actx.suspend) actx.suspend().catch(() => {}); } else if ($('splash').classList.contains('hidden')) { if (actx && actx.resume) actx.resume().catch(() => {}); musicStart(); } });
-window.__pw = { get S() { return S; }, CFG, genCost, buyGen, gensPerSec, stiftungPoints, did, ensureDaily, nextUpgrade, gainXp, xpNeed, skipCost, dogHappy, hireHelper, helperRun, tick, pickup, insertOne, insertAll, cashBon, buy, learn, startActivity, stageUp, applyOffline, ansehen, capacity, totalBottles, gigStart, gigTap, ui, save, load, startSchnorr, ACTIONS, toast, MUS, W3_LOCS, musStepX: musStep, W3, w3checkPaths, w3Supported };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); gpgSync(true); musicStop(); if (actx && actx.suspend) actx.suspend().catch(() => {}); } else if ($('splash').classList.contains('hidden')) { if (actx && actx.resume) actx.resume().catch(() => {}); musicStart(); } });
+window.__pw = { get S() { return S; }, CFG, genCost, buyGen, gensPerSec, stiftungPoints, did, ensureDaily, nextUpgrade, gainXp, xpNeed, skipCost, dogHappy, hireHelper, helperRun, tick, pickup, insertOne, insertAll, cashBon, buy, learn, startActivity, stageUp, applyOffline, ansehen, capacity, totalBottles, gigStart, gigTap, ui, save, load, startSchnorr, ACTIONS, toast, MUS, SONGS, W3_LOCS, musStepX: musStep, W3, w3checkPaths, w3Supported };
 }
 </script>
 </body>

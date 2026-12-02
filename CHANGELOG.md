@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.6 · Build 29 – 02.12.2026
+Eigene Musik je Stufe: „Hinterhof-Blues“ (a-Moll, Gitarre und Mundharmonika), „Unterwegs“ (G-Dur, Marimba, laufender Bass, Shaker), „Abendlicht“ (D-Dur, Harfe und Flöte), „Aufbruch“ (F-Dur, Klavier, treibender Bass und Beat), „Goldene Stunde“ (Es-Dur, Streicherflächen, Harfe und Glocken). Beim Aufstieg wechselt die Musik am nächsten Taktanfang. Namen frei wählbar: neuer Bereich „Profil“ unter Mehr zum Umbenennen von Figur und Hund; der Name erscheint im Tutorial, am Graffiti und an der Stiftung. Google Play Spiele (Android): automatische Anmeldung, Bestenlisten (Vermögen, Flaschen, Ansehen) und Erfolge – aktiv, sobald die IDs aus der Play Console eingetragen sind.
+
 ## v0.9.5 · Build 28 – 02.12.2026
 Erste App-Version für Android und iOS (Capacitor): App-Symbol mit Kalle, Startbild, Zurück-Taste unter Android (schließt Fenster, wechselt zur Straße, legt die App sonst ab), sichere Ränder für Notch und Gestenleiste. Kalle ändert mit jeder Stufe sein Aussehen: Stufe 1 abgerissen (Strickmütze, geflickte Jacke, Pfandbeutel), Stufe 2 Sammler-Profi (grüne Mütze, Warnweste), Stufe 3 Ladenbesitzer (Schiebermütze, gestutzter Bart, grüne PFANDWERK-Schürze), Stufe 4 Unternehmer (Anzug, Krawatte, Aktenkoffer, Uhr), Stufe 5 Millionär (heller Anzug, Panamahut, Sonnenbrille, goldene Krawatte und Uhr). Kalles Augenbrauen freundlicher.
 

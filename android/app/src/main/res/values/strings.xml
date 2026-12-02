@@ -4,4 +4,6 @@
     <string name="title_activity_main">Pfandwerk</string>
     <string name="package_name">de.daviddigital.pfandwerk</string>
     <string name="custom_url_scheme">de.daviddigital.pfandwerk</string>
+    <!-- Projekt-ID der Play-Spieldienste aus der Play Console (Konfiguration → Projekt-ID). 0 = noch nicht eingerichtet -->
+    <string name="game_services_project_id" translatable="false">0</string>
 </resources>

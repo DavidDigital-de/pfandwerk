@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.5 · Build 28 – 02.12.2026
+Erste App-Version für Android und iOS (Capacitor): App-Symbol mit Kalle, Startbild, Zurück-Taste unter Android (schließt Fenster, wechselt zur Straße, legt die App sonst ab), sichere Ränder für Notch und Gestenleiste. Kalle ändert mit jeder Stufe sein Aussehen: Stufe 1 abgerissen (Strickmütze, geflickte Jacke, Pfandbeutel), Stufe 2 Sammler-Profi (grüne Mütze, Warnweste), Stufe 3 Ladenbesitzer (Schiebermütze, gestutzter Bart, grüne PFANDWERK-Schürze), Stufe 4 Unternehmer (Anzug, Krawatte, Aktenkoffer, Uhr), Stufe 5 Millionär (heller Anzug, Panamahut, Sonnenbrille, goldene Krawatte und Uhr). Kalles Augenbrauen freundlicher.
+
 ## v0.9.4 · Build 27 – 02.12.2026
 Jede Stufe hat einen eigenen Ort mit eigenem Himmel und Licht: Stufe 1 Hinterhof-Straße (Rollladen mit Graffiti, Getränkemarkt, Altglascontainer), Stufe 2 Bahnhofsvorplatz (Bahnhofshalle mit Uhr, die die echte Uhrzeit zeigt, Wartehäuschen, Fahrradständer), Stufe 3 eigener PFANDWERK-Laden mit Neonschrift, Stufe 4 Firmensitz (Glasbau „PFANDWERK GmbH“ und Recycling-Zentrum), Stufe 5 Villa der Kalle-Stiftung mit Säulenportal und Palmen. Alle Orte bestehen die Prüfung der Passanten-Wege. Der Hinweis „Tippe auf Flaschen“ verschwindet nach 40 gesammelten Flaschen, damit die Schilder frei sind.
 

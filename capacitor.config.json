@@ -1,0 +1,12 @@
+{
+  "appId": "de.daviddigital.pfandwerk",
+  "appName": "Pfandwerk",
+  "webDir": "www",
+  "backgroundColor": "#17112d",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#17112d", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": false, "style": "DARK", "backgroundColor": "#17112d" }
+  }
+}

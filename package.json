@@ -1,0 +1,22 @@
+{
+  "name": "pfandwerk",
+  "version": "0.9.5",
+  "private": true,
+  "description": "PFANDWERK – vom Pfandflaschensammler zum Selfmade-Millionär",
+  "scripts": {
+    "sync": "mkdir -p www && cp prototype/index.html www/index.html && npx cap sync",
+    "assets": "npx capacitor-assets generate --iconBackgroundColor '#17112d' --iconBackgroundColorDark '#17112d' --splashBackgroundColor '#17112d' --splashBackgroundColorDark '#17112d'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  }
+}

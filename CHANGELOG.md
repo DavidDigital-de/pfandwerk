@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.7 · Build 30 – 02.12.2026
+Neues App-Symbol: Kalle mit Daumen hoch aus dem Titelbild.
+
 ## v0.9.6 · Build 29 – 02.12.2026
 Eigene Musik je Stufe: „Hinterhof-Blues“ (a-Moll, Gitarre und Mundharmonika), „Unterwegs“ (G-Dur, Marimba, laufender Bass, Shaker), „Abendlicht“ (D-Dur, Harfe und Flöte), „Aufbruch“ (F-Dur, Klavier, treibender Bass und Beat), „Goldene Stunde“ (Es-Dur, Streicherflächen, Harfe und Glocken). Beim Aufstieg wechselt die Musik am nächsten Taktanfang. Namen frei wählbar: neuer Bereich „Profil“ unter Mehr zum Umbenennen von Figur und Hund; der Name erscheint im Tutorial, am Graffiti und an der Stiftung. Google Play Spiele (Android): automatische Anmeldung, Bestenlisten (Vermögen, Flaschen, Ansehen) und Erfolge – aktiv, sobald die IDs aus der Play Console eingetragen sind.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.1 · Build 24 – 02.12.2026
+Echte 3D-Straße (three.js, Low-Poly) mit Licht, Schatten und Laternenlicht: Häuserzeile, PFANDWERK-Laden mit Neonschrift, Pfandautomat, Kiosk, Imbiss, Lastenrad, Transporter, fahrende Autos und 3D-Flaschen. Kalle, Hund und Passanten sind 3D-Figuren mit Lauf-Animation. Passanten laufen nur auf freien Gehweg-Spuren und kommen von außerhalb des Bildes – nicht mehr aus Hauswänden (automatisch geprüft). Ohne WebGL wird die isometrische Grafik gezeigt. Neue Musik „Abendlicht“: ruhig und harmonisch in D-Dur mit warmen Flächen, Harfen-Arpeggio, weichem Bass, Flöten-Melodie und Echo; deutlich lauter als vorher, startet spätestens beim ersten Tippen.
+
 ## v0.9.0 · Build 23 – 02.12.2026
 Neue isometrische 2,5D-Grafik: Straßenecke schräg von oben mit Häusern als Quadern (Licht und Schatten), Gehweg, Bordstein und Fahrbahn. Laden, Pfandautomat, Kiosk, Imbiss, Recycling-Container, Transporter und Lieferwagen stehen räumlich in der Szene. Figuren, Fahrzeuge und Gebäude haben einen gemeinsamen Maßstab (Mensch ≈ Türhöhe, Transporter etwas höher als ein Mensch) und verdecken sich richtig. Passanten laufen auf zwei Gehweg-Spuren, Pfützen bei Regen.
 

@@ -11,7 +11,8 @@ Kalle sammelt auf seiner Straßenecke Pfandflaschen, gibt sie am Automaten ab un
 - Hunger und Wärme, Hund, Helfer, Geschäfte, Aktien, Stiftung
 - Tagesaufgaben, Erfolge, Level, Kronkorken
 - Offline-Ertrag: Wer öfter kurz spielt, wird belohnt
-- Isometrische 2,5D-Grafik, live erzeugte mehrstimmige Musik („Feierabend-Swing“)
+- 3D-Straße in Low-Poly (three.js) mit Licht, Schatten und animierten Figuren; ohne WebGL isometrische 2,5D-Grafik
+- Live erzeugte, harmonische mehrstimmige Musik („Abendlicht“)
 
 ## Stand
 HTML5-Prototyp als einzelne Datei: [`prototype/index.html`](prototype/index.html) im Browser öffnen (am besten Handy-Ansicht, 390 px breit). Spielstand liegt im `localStorage`.
@@ -20,5 +21,8 @@ Geplant: Umsetzung als App für Android und iOS, später neue Orte, Freunde, Cre
 
 ## Changelog
 Siehe [CHANGELOG.md](CHANGELOG.md).
+
+## Lizenzen Dritter
+- [three.js](https://threejs.org) r149 – MIT License, © 2010-2023 three.js authors (im Prototyp eingebettet)
 
 © David Pandera · david.digital

@@ -1,0 +1,70 @@
+# Changelog
+
+## v0.9.0 · Build 23 – 02.12.2026
+Neue isometrische 2,5D-Grafik: Straßenecke schräg von oben mit Häusern als Quadern (Licht und Schatten), Gehweg, Bordstein und Fahrbahn. Laden, Pfandautomat, Kiosk, Imbiss, Recycling-Container, Transporter und Lieferwagen stehen räumlich in der Szene. Figuren, Fahrzeuge und Gebäude haben einen gemeinsamen Maßstab (Mensch ≈ Türhöhe, Transporter etwas höher als ein Mensch) und verdecken sich richtig. Passanten laufen auf zwei Gehweg-Spuren, Pfützen bei Regen.
+
+## v0.8.3 · Build 22 – 02.12.2026
+Proportionen korrigiert: Fahrzeuge und Lastenrad passen jetzt im Maßstab zu den Passanten am Gehweg (Transporter etwas größer als ein Mensch, Lastenrad hinten geparkt). Helfer Ede läuft vorne in Kalles Größe statt halb so groß.
+
+## v0.8.2 · Build 21 – 02.12.2026
+Eigene Musik „Feierabend-Swing“: mehrstimmig und live erzeugt – E-Piano-Akkorde (4 Stimmen), laufender Kontrabass, Mundharmonika-Melodie in zwei Teilen und Besen-Schlagzeug im Swing. Das Arrangement wächst mit: ab Stufe 2 Melodie und mehr Akkorde, ab Stufe 3 zweite Melodiestimme und voller Bass-Drum. Bei Regen klingt die Musik gedämpfter. Lautsprecher-Knopf schaltet um: Musik + Geräusche → nur Geräusche → aus.
+
+## v0.8.1 · Build 20 – 02.12.2026
+Neues Design für Passanten und Fahrzeuge: Passanten als echte Figuren (Frau mit Handtasche, Opa mit Stock und Hut, Mann mit Handy oder Joggerin) – bei Regen mit Schirm. Sammler-Team in Warnweste mit Mütze und Jutebeutel. Einkaufswagen mit Getränkekiste, Fahrradanhänger mit Plane und Speichenrädern. Neu sichtbar: Lastenrad neben Kalle, geparkter alter Transporter bzw. Lieferwagen der Flotte; Getränke-Lieferwagen mit drehenden Rädern.
+
+## v0.8.0 · Build 19 – 02.12.2026
+Feinschliff nach Bewertung: Pfand mit einem Tipp abgeben (großer Knopf oder Automat in der Szene antippen), danach wird der Knopf zu „Bon einlösen“. Schlanke Kopfzeile: Level-Stern, Ressourcen und ein schmaler Pfandbon (Flaschen, Tasche, Bon). Hunger und Wärme jetzt in der Szene: kleine Anzeigen oben rechts, Kalle zittert bei Kälte und denkt bei Hunger an Brot. Ab Stufe 3 sieht man die Geschäfte auf der Straße (Kiosk, Imbiss, Recycling-Container, Lieferwagen, Sammler in grünen Westen). Neues Tutorial mit Kalle (5 Schritte, in der Hilfe neu startbar). Ton: Flaschenklirren, Automat, Münzen, Level und Erfolge (Lautsprecher-Knopf oben).
+
+## v0.7.1 · Build 18 – 02.12.2026
+Balance auf 3–5 Std. aktive Spielzeit pro Stufe: Ziel Stufe 2 jetzt 1.100 € (vorher 500 €), Ziel Stufe 3 jetzt 1.200 € (vorher 2.500 €). Kumpel Ede sammelt 400 statt 60 Flaschen/Std., mit Lastenrad 1.000 statt 150 (jetzt 600 € statt 900 €). WG-Zimmer 800 € (vorher 1.500 €), Fahrradanhänger 600 € (vorher 900 €).
+
+## v0.7.0 · Build 17 – 02.12.2026
+Stufen 3–5: Kleinunternehmer (Ziel 25.000 € / 100 Ansehen), Unternehmer (1 Mio. € / 150 Ansehen), Millionär. Neu: Geschäfte, die automatisch und offline verdienen (Sammler-Team, Kiosk, Imbiss, Getränkehandel, Recyclinghof +25 % Pfandwert, Mietwohnungen, Pfandautomaten-Kette) mit Kauf ×1/×10/Max und Ertrag ×2 ab 10/25/50/100 Stück; Lastenrad, Transporter, Lieferwagen-Flotte; Innenstadt-Tour; Maßanzug, Designer-Outfit; Einzimmerwohnung, Loft, Villa; Aktienmarkt; Stiftung als Neustart mit +10 % Einnahmen je Punkt.
+
+## v0.6.1 · Build 16 – 02.12.2026
+Die Bereichs-Knöpfe in Shop und Mehr stehen jetzt in einem Raster über zwei Zeilen – alle sind sichtbar, kein seitliches Scrollen mehr.
+
+## v0.6.0 · Build 15 – 02.12.2026
+Neu: 18 Erfolge mit Kronkorken-Belohnung (Mehr → Erfolge), darunter Bon-Erfolge für einen eingelösten Bon ab 5 €, 25 €, 100 €, 500 € und 1.000 €. Am Automaten zeigt eine Karte den nächsten Bon-Erfolg und wie viel noch fehlt.
+
+## v0.5.2 · Build 14 – 02.12.2026
+Weniger Flaschen: höchstens 4 gleichzeitig auf der Straße, neue erscheinen nur noch alle 2,5 Sek. (vorher 8 und 1,2 Sek.). Ausgleich: Ab und zu liegt ein Jutebeutel mit 3–6 Flaschen herum.
+
+## v0.5.1 · Build 13 – 02.12.2026
+Mehr Leben auf der Straße: Kalle atmet, blinzelt, winkt und hüpft beim Einsammeln; Flaschen fallen ins Bild und fliegen in die Tüte; Hund wedelt mit dem Schwanz; Passanten laufen vorbei; Laub fällt; Laterne, Leuchtschrift und Pfandautomat flackern und leuchten; Wolken ziehen, Sterne funkeln, Regen fällt sichtbar. Kalle sagt ab und zu etwas (z. B. wenn die Tüte voll ist). Die Szene wird nicht mehr bei jedem Euro neu aufgebaut, Animationen laufen dadurch flüssig durch.
+
+## v0.5.0 · Build 12 – 02.12.2026
+Startbildschirm mit dem Kalle-Bild und „Spielen“. Neue, selbst gezeichnete Straßenszene im Abendlicht: Graffiti-Wand, Laterne, Laden mit Leuchtschrift, Kopfsteinpflaster, Pfandautomat mit grünem Leuchten. Kalle (Mütze, Bart, Hoodie) zeigt wieder gekaufte Jacke, Rucksack, Einkaufswagen, Anhänger und Gitarre; der Hund erscheint erst, wenn er dir zugelaufen ist.
+
+## v0.4.1 · Build 11 – 02.12.2026
+Neue Pfandflaschen: PET-Flaschen mit Etikett und Glanz, Getränkedosen, grüne Glas-Mehrwegflaschen, braune Bügelverschlussflaschen und goldene Sammelflaschen mit Funkeln. Flaschen stehen oder liegen schräg und werfen Schatten.
+
+## v0.4.0 · Build 10 – 02.12.2026
+Look an das Zielbild angepasst: Straßenszene aus dem Zielbild, Spielschrift Lilita One, Logo mit Banner, Ressourcen-Kapseln mit Plus-Knöpfen, Pfandbon als Papierzettel mit Strichcode und Textmarker, Fortschrittskarten mit Icons, glänzende Knöpfe, Tabs als farbige Kacheln. Großer Knopf wechselt zwischen „Flaschen sammeln“ und „Pfand abgeben“.
+
+## v0.3.0 · Build 9 – 02.12.2026
+Nach der Stilvorlage: neue Kopfzeile mit Energie (inkl. Ladezeit), Geld und Kronkorken; Pfandbon zeigt Flaschen und Pfandsumme der Tasche; Level/XP, Aufstieg und Ansehen als Fortschrittskarten. Neu: Hund als Begleiter (mehr Flaschen, +5 Ansehen, mehr Sammelflaschen; Hundefutter im Shop), 3 Tagesaufgaben pro Tag, Karte „Nächstes Upgrade“, Level-Aufstieg füllt Energie und gibt Kronkorken, Kronkorken beenden Ausflüge und Schnorren sofort, Pfandautomat in der Straßenszene (antippbar), Hinweis-Punkt am Automat-Tab bei voller Tasche.
+
+## v0.2.0 · Build 8 – 02.12.2026
+Neues Design „Feierabend“: Abendstraße mit Laterne und Silhouetten, Geld/Flaschen/Ansehen auf einem Pfandbon, Koralle als Akzent, Zahlen in Monospace. 5 statt 6 Tabs – „Unterwegs“ ist jetzt eine Karte auf der Straße. Großer Knopf „Zum Pfandautomaten“. Warnhinweis, wenn Sättigung oder Wärme niedrig sind.
+
+## v0.1.6 · Build 7 – 02.12.2026
+Schnorren neu: Dauer wählbar (5, 15, 30, 60 Min.) wie bei den Ausflügen, der Betrag wird erst am Ende angezeigt. 5 Min. bringen ca. 2 € (mehr mit Ansehen, gutem Wetter), kurze Runden pro Minute am meisten. Läuft auch offline weiter.
+
+## v0.1.5 · Build 6 – 02.12.2026
+Fix: Beim Schnorren war der Betrag erst nach erneutem Tippen sichtbar – die Meldung lag unten verdeckt. Hinweise erscheinen jetzt oben unter der Anzeige, und das Ergebnis steht zusätzlich direkt unter dem Schnorren-Knopf.
+
+## v0.1.4 · Build 5 – 02.12.2026
+Straßenmusik ausbalanciert: Auftritt kostet 12 Energie, Instrumente ×1,1 / ×1,3 / ×1,8, Ansehen wirkt halb so stark, Musik-Fertigkeit +10 % pro Stufe – Musik lohnt sich, ohne das Sammeln zu ersetzen. Ziel Stufe 2 auf 2.500 € gesenkt. Neu: erster Helfer „Kumpel Ede“ (250 €, 60 Flaschen/Std.) und Ausbau mit Lastenrad (900 €, 150 Flaschen/Std.) – sammelt auch offline.
+
+## v0.1.3 · Build 4 – 02.12.2026
+Fahrradanhänger fasst 350 Flaschen (Festival passt). Energie lädt schneller (1 Punkt pro 1,2 s): Stufe 1 dauert aktiv etwa 75 statt 130 Min. Ansehen aus Fundstücken und Becher-Link ist auf 10 begrenzt. Schnorren-Wartezeit zählt sichtbar herunter.
+
+## v0.1.2 · Build 3 – 02.12.2026
+Jobs folgen derselben Kurve wie Ausflüge: Flyer 10 Min. = 8,00 €, Umzugshelfer 30 Min. = 22,72 €, Messe-Aushilfe 60 Min. = 43,89 € – kurze Jobs zahlen pro Minute am besten.
+
+## v0.1.1 · Build 2 – 02.12.2026
+Ausflüge belohnen häufiges Spielen: 5 Min. = 30 Flaschen, 15 Min. = 85, 30 Min. = 165, 60 Min. = 318 – kurze Ausflüge bringen pro Minute am meisten. Stadion braucht jetzt den Fahrradanhänger.
+
+## v0.1.0 · Build 1 – 02.12.2026
+Erster spielbarer Prototyp: Stufe 1–2, Straße, Pfandautomat mit Kombo, Straßenmusik-Rhythmusspiel, Schnorren, Shop (Essen, Kleidung, Transport, Wohnen, Instrumente, Lernen), Reviere & Jobs, Sammelalbum, Wetter, Zufallsereignisse, Becher, Offline-Ertrag, Becher-Link-Simulation, Dev-Panel.

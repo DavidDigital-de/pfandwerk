@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.3 · Build 26 – 02.12.2026
+Neue Hinweise: kleine Spiel-Pillen am unteren Rand der Szene statt großer Zettel über der Anzeige. Farbe und Symbol je nach Art (Fehler rot, Erfolg grün, Belohnung gold, Info blau). Gleiche Meldungen werden zusammengefasst (z. B. „Nicht genug Geld ×3“), höchstens zwei gleichzeitig, Antippen schließt sie.
+
 ## v0.9.2 · Build 25 – 02.12.2026
 Kalle, Hund und Passanten neu modelliert im Stil des Titelbilds: runde, weich schattierte 3D-Figuren mit großen Köpfen, Augen mit Glanzpunkt, Brauen, Nase und Lächeln. Kalle mit Strickmütze, Locken, Vollbart, Kapuzenpulli, brauner Jacke, fingerlosen Handschuhen, umgeschlagener Hose und Pfandbeutel; Hund mit Schlappohren, weißer Blesse und grünem Halsband mit Marke. Passanten mit eigenen Merkmalen (Mantel, Brille und Stock, Kapuze, Stirnband).
 

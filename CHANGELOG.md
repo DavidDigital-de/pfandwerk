@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.9.2 · Build 25 – 02.12.2026
+Kalle, Hund und Passanten neu modelliert im Stil des Titelbilds: runde, weich schattierte 3D-Figuren mit großen Köpfen, Augen mit Glanzpunkt, Brauen, Nase und Lächeln. Kalle mit Strickmütze, Locken, Vollbart, Kapuzenpulli, brauner Jacke, fingerlosen Handschuhen, umgeschlagener Hose und Pfandbeutel; Hund mit Schlappohren, weißer Blesse und grünem Halsband mit Marke. Passanten mit eigenen Merkmalen (Mantel, Brille und Stock, Kapuze, Stirnband).
+
 ## v0.9.1 · Build 24 – 02.12.2026
 Echte 3D-Straße (three.js, Low-Poly) mit Licht, Schatten und Laternenlicht: Häuserzeile, PFANDWERK-Laden mit Neonschrift, Pfandautomat, Kiosk, Imbiss, Lastenrad, Transporter, fahrende Autos und 3D-Flaschen. Kalle, Hund und Passanten sind 3D-Figuren mit Lauf-Animation. Passanten laufen nur auf freien Gehweg-Spuren und kommen von außerhalb des Bildes – nicht mehr aus Hauswänden (automatisch geprüft). Ohne WebGL wird die isometrische Grafik gezeigt. Neue Musik „Abendlicht“: ruhig und harmonisch in D-Dur mit warmen Flächen, Harfen-Arpeggio, weichem Bass, Flöten-Melodie und Echo; deutlich lauter als vorher, startet spätestens beim ersten Tippen.
 

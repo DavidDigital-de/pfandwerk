@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.2 · Build 35 – 03.12.2026
+Neues Menü ☰ oben rechts (statt Lautsprecher): Musik und Geräusche getrennt schaltbar, Grafikqualität, Namen von Figur und Hund, Google Play Spiele, Hilfe, Erfolge und Album. Android-Zurück schließt das Menü. Tipp auf den Stern erklärt das Level (Erfahrung, Belohnung pro Level-Aufstieg, Unterschied zur Stufe). Hunger-Hinweis zum Hund geschlechtsneutral („die Hunde-Boni“).
+
 ## v0.10.1 · Build 34 – 03.12.2026
 Grafikqualität einstellbar unter Mehr → Profil: Niedrig (Standard: ohne Schatten, einfache Kantenglättung, 30 Bilder/s – für ältere Handys und den Akku), Mittel (weiche Schatten, 60 Bilder/s) und Hoch (feine Schatten, volle Auflösung). Ruckelt die Grafik dauerhaft, schlägt das Spiel einmal „Niedrig“ vor. Beim Wechsel des Reiters springt die Seite nach oben. App deutlich kleiner: Startbilder als WebP/JPEG statt PNG (Android-Grafiken 25 → 3 MB, iOS 32 → 5 MB).
 

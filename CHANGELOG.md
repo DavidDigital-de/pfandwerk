@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.1 · Build 34 – 03.12.2026
+Grafikqualität einstellbar unter Mehr → Profil: Niedrig (Standard: ohne Schatten, einfache Kantenglättung, 30 Bilder/s – für ältere Handys und den Akku), Mittel (weiche Schatten, 60 Bilder/s) und Hoch (feine Schatten, volle Auflösung). Ruckelt die Grafik dauerhaft, schlägt das Spiel einmal „Niedrig“ vor. Beim Wechsel des Reiters springt die Seite nach oben. App deutlich kleiner: Startbilder als WebP/JPEG statt PNG (Android-Grafiken 25 → 3 MB, iOS 32 → 5 MB).
+
 ## v0.10.0 · Build 33 – 03.12.2026
 „Unterwegs“ (Reviere, Jobs, Helfer) und „Geschäfte“ sind von der Straße in den Reiter „Arbeit“ umgezogen. Oben im Reiter wählst du zwischen Unterwegs, Schnorren (mit Straßenmusik und Becher) und Geschäfte; beim nächsten Öffnen kommt der zuletzt benutzte Bereich. Die Straße zeigt nur noch Sammeln, Tagesaufgaben und Ziele.
 

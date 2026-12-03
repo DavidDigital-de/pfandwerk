@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.12 · Build 45 – 03.12.2026
+Bereich „Dev & Balance“ unter Mehr heißt jetzt „Statistik“ (Spielzeit, Verdienst, Flaschen, Stufen-Zeiten, Spielstand).
+
 ## v0.10.11 · Build 44 – 03.12.2026
 Zeitraffer und Cheats aus „Mehr → Dev & Balance“ ins Menü ☰ unter „Mehr“ verschoben. „Werte auffüllen“ füttert jetzt auch den Hund.
 

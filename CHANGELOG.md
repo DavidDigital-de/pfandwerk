@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.14 · Build 47 – 03.12.2026
+Hilfe „Die Statistik erklärt“: Darstellung repariert – Begriff und Erklärung stehen jetzt untereinander statt in einer zu breiten Tabelle, die über den Rand lief.
+
 ## v0.10.13 · Build 46 – 03.12.2026
 Hilfe erklärt jetzt jede Zeile der Statistik (Spielzeit, Verdient gesamt, Ertrag pro Std., Flaschen, Auftritte, Stufen-Zeiten, Stiftungspunkte, Spielstand-Knöpfe). Die Statistik verlinkt dorthin.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.0 · Build 33 – 03.12.2026
+„Unterwegs“ (Reviere, Jobs, Helfer) und „Geschäfte“ sind von der Straße in den Reiter „Arbeit“ umgezogen. Oben im Reiter wählst du zwischen Unterwegs, Schnorren (mit Straßenmusik und Becher) und Geschäfte; beim nächsten Öffnen kommt der zuletzt benutzte Bereich. Die Straße zeigt nur noch Sammeln, Tagesaufgaben und Ziele.
+
 ## v0.9.9 · Build 32 – 03.12.2026
 Reiter „Kunst“ heißt jetzt „Arbeit“ (mit Aktentaschen-Symbol), weil dort Schnorren, Straßenmusik und Becher liegen; auch die Erfolgsgruppe heißt so.
 

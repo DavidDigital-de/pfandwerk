@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.8 · Build 41 – 03.12.2026
+Zustandsanzeige auf der Straße nach oben verschoben: zwischen Pfandbon und Straßenbild.
+
 ## v0.10.7 · Build 40 – 03.12.2026
 Auf der Straße steht jetzt dieselbe Zustandsanzeige wie im Shop (Satt, Wärme, Hund mit Werten, Ansehen, Level, Stufe, Stiftung) direkt unter dem Sammel-Knopf (der Knopf bleibt so ohne Scrollen erreichbar). Die kleinen Balken im Bild sind dafür entfallen, die Szene ist freier.
 

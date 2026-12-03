@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.4 · Build 37 – 03.12.2026
+Stiftungspunkte (Prestige für den Neustart) jetzt in der Zustandsanzeige im Shop sichtbar: vorhandene Punkte, Bonus in Prozent und ab Stufe 5, wie viele Punkte ein Neustart gerade bringen würde. Antippen öffnet eine Erklärung mit dem nächsten Punkt.
+
 ## v0.10.3 · Build 36 – 03.12.2026
 Zustandsanzeige oben im Shop: Satt, Wärme und Hund als Balken mit Wert, dazu Ansehen (mit Ziel für die nächste Stufe), Level, Stufe und Stiftungsbonus. In der Szene zeigt ein dritter Balken den Hund; „Hunger“ heißt jetzt „Satt“, weil der Balken zeigt, wie satt du bist. Das Level-Fenster erklärt auch das Ansehen.
 

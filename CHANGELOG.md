@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.10 · Build 43 – 03.12.2026
+Hunger-, Kälte- und Hunde-Warnung erscheinen jetzt als Gedankenblase neben der Figur („Hab Hunger …“, „Mir ist kalt …“, „Fiete hat Hunger“); Antippen öffnet den Shop. Die große Warnkarte unter dem Bild entfällt, dadurch rückt „Flaschen sammeln“ wieder nach oben.
+
 ## v0.10.9 · Build 42 – 03.12.2026
 Level aus der Zustandsanzeige entfernt – es steht schon oben im Stern.
 

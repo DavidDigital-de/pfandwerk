@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.6 · Build 39 – 03.12.2026
+Energie lädt langsamer: von 0 auf 100 in 10 Minuten (hungrig 30 Minuten) statt in 2 Minuten. Damit ist nach einer Sammelrunde Pause. Ausgleich, damit Stufe 1 weiter etwa 3–4 Stunden dauert: Beutel voller Flaschen kommen häufiger (30 % statt 14 %) und enthalten 4–8 statt 3–6 Flaschen – pro Energie gibt es also mehr Flaschen. Level-Aufstiege füllen die Energie weiterhin auf.
+
 ## v0.10.5 · Build 38 – 03.12.2026
 Stiftungspunkte stehen jetzt oben neben dem Level-Stern (Säulen-Symbol); Antippen erklärt sie. Das Wetter oben ist dafür jetzt ein kleines Symbol (☀️ ☁️ 🌧️ ❄️ 🎉).
 

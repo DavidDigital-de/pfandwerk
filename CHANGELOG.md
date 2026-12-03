@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.13 · Build 46 – 03.12.2026
+Hilfe erklärt jetzt jede Zeile der Statistik (Spielzeit, Verdient gesamt, Ertrag pro Std., Flaschen, Auftritte, Stufen-Zeiten, Stiftungspunkte, Spielstand-Knöpfe). Die Statistik verlinkt dorthin.
+
 ## v0.10.12 · Build 45 – 03.12.2026
 Bereich „Dev & Balance“ unter Mehr heißt jetzt „Statistik“ (Spielzeit, Verdienst, Flaschen, Stufen-Zeiten, Spielstand).
 

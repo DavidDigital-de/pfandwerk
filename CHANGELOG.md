@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.9 · Build 42 – 03.12.2026
+Level aus der Zustandsanzeige entfernt – es steht schon oben im Stern.
+
 ## v0.10.8 · Build 41 – 03.12.2026
 Zustandsanzeige auf der Straße nach oben verschoben: zwischen Pfandbon und Straßenbild.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.3 · Build 36 – 03.12.2026
+Zustandsanzeige oben im Shop: Satt, Wärme und Hund als Balken mit Wert, dazu Ansehen (mit Ziel für die nächste Stufe), Level, Stufe und Stiftungsbonus. In der Szene zeigt ein dritter Balken den Hund; „Hunger“ heißt jetzt „Satt“, weil der Balken zeigt, wie satt du bist. Das Level-Fenster erklärt auch das Ansehen.
+
 ## v0.10.2 · Build 35 – 03.12.2026
 Neues Menü ☰ oben rechts (statt Lautsprecher): Musik und Geräusche getrennt schaltbar, Grafikqualität, Namen von Figur und Hund, Google Play Spiele, Hilfe, Erfolge und Album. Android-Zurück schließt das Menü. Tipp auf den Stern erklärt das Level (Erfahrung, Belohnung pro Level-Aufstieg, Unterschied zur Stufe). Hunger-Hinweis zum Hund geschlechtsneutral („die Hunde-Boni“).
 

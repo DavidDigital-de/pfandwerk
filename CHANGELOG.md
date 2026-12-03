@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.11 · Build 44 – 03.12.2026
+Zeitraffer und Cheats aus „Mehr → Dev & Balance“ ins Menü ☰ unter „Mehr“ verschoben. „Werte auffüllen“ füttert jetzt auch den Hund.
+
 ## v0.10.10 · Build 43 – 03.12.2026
 Hunger-, Kälte- und Hunde-Warnung erscheinen jetzt als Gedankenblase neben der Figur („Hab Hunger …“, „Mir ist kalt …“, „Fiete hat Hunger“); Antippen öffnet den Shop. Die große Warnkarte unter dem Bild entfällt, dadurch rückt „Flaschen sammeln“ wieder nach oben.
 

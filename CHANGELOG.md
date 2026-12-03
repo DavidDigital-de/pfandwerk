@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.5 · Build 38 – 03.12.2026
+Stiftungspunkte stehen jetzt oben neben dem Level-Stern (Säulen-Symbol); Antippen erklärt sie. Das Wetter oben ist dafür jetzt ein kleines Symbol (☀️ ☁️ 🌧️ ❄️ 🎉).
+
 ## v0.10.4 · Build 37 – 03.12.2026
 Stiftungspunkte (Prestige für den Neustart) jetzt in der Zustandsanzeige im Shop sichtbar: vorhandene Punkte, Bonus in Prozent und ab Stufe 5, wie viele Punkte ein Neustart gerade bringen würde. Antippen öffnet eine Erklärung mit dem nächsten Punkt.
 

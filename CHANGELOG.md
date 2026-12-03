@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.10.7 · Build 40 – 03.12.2026
+Auf der Straße steht jetzt dieselbe Zustandsanzeige wie im Shop (Satt, Wärme, Hund mit Werten, Ansehen, Level, Stufe, Stiftung) direkt unter dem Sammel-Knopf (der Knopf bleibt so ohne Scrollen erreichbar). Die kleinen Balken im Bild sind dafür entfallen, die Szene ist freier.
+
 ## v0.10.6 · Build 39 – 03.12.2026
 Energie lädt langsamer: von 0 auf 100 in 10 Minuten (hungrig 30 Minuten) statt in 2 Minuten. Damit ist nach einer Sammelrunde Pause. Ausgleich, damit Stufe 1 weiter etwa 3–4 Stunden dauert: Beutel voller Flaschen kommen häufiger (30 % statt 14 %) und enthalten 4–8 statt 3–6 Flaschen – pro Energie gibt es also mehr Flaschen. Level-Aufstiege füllen die Energie weiterhin auf.
 

@@ -162,7 +162,7 @@ body{background:linear-gradient(180deg,#43286b 0,#2a1a4d 300px,#17112d 620px,#13
 .meta small{font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{font:12px var(--lil);letter-spacing:.3px;color:#d8d2f5}
 .bar i{height:8px;background:#14102a;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-main{padding:10px 14px 104px}
+main{padding:10px 14px calc(104px + var(--adH, 0px))}
 .card{background:var(--glass);border:2px solid var(--edge);border-radius:18px;box-shadow:0 4px 0 var(--drop)}
 .card h3,.mcard h2{font-family:var(--lil);font-weight:400;letter-spacing:.3px}
 .card h3{font-size:18px}
@@ -172,7 +172,7 @@ main{padding:10px 14px 104px}
 .btn.ghost{border-color:var(--edge);background:linear-gradient(#3b3368,#221b45);text-shadow:none;box-shadow:0 3px 0 var(--drop)}
 .btn:disabled{border-color:#3a3460;background:#262046;color:#857fb0;text-shadow:none;box-shadow:none}
 .btn.big{min-height:60px;border-radius:30px;font:22px var(--lil);display:flex;align-items:center;justify-content:center;gap:10px}
-.scene{height:auto;aspect-ratio:390/300;margin:2px -14px 12px;border-top:2px solid var(--edge);border-bottom:2px solid var(--edge);background:#2a1a4d}
+.scene{height:calc(min(100vw, 480px) * 300 / 390 - var(--adH, 0px));aspect-ratio:auto;margin:2px -14px 12px;border-top:2px solid var(--edge);border-bottom:2px solid var(--edge);background:#2a1a4d}
 .scene>img.bg,.scene>svg.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scene>.hero{left:15%;bottom:6%;width:23%;height:auto;aspect-ratio:90/150}
 .scene>.dog{position:absolute;left:3%;bottom:6%;width:19%;height:auto;aspect-ratio:80/70}
@@ -343,6 +343,13 @@ button.lvbadge{border:0;cursor:pointer;font:15px var(--lil);color:#fff}
 .helperNpc{position:absolute;bottom:7%;width:7%;aspect-ratio:30/64;pointer-events:none;animation:walkR 22s linear infinite}
 .helperNpc svg{width:100%;height:100%;animation:step .45s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.bizvan,.helperNpc{display:none}}
+
+.adweb{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:50px;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;background:#e9e6f5;color:#55507a;font-size:12px;border-top:1px solid #c9c3e6}
+.adweb span{background:#f5b83d;color:#3a2200;font-weight:700;padding:1px 6px;border-radius:4px;font-size:11px}
+.adfake{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;color:#fff;text-align:center;padding:24px}
+.adfake b{font:22px var(--lil)}.adfake p{color:#cfc8ee;max-width:300px}.adfake span{font:40px var(--lil);color:#ffd23f}
+.adbtn small{font-weight:500;opacity:.8}
+.sickchip{background:#5a1f2a!important;border-color:#ff8a7a!important;color:#ffd0c8;cursor:pointer}
 </style>
 </head>
 <body>
@@ -389,13 +396,14 @@ button.lvbadge{border:0;cursor:pointer;font:15px var(--lil);color:#fff}
 </script>
 <script>
 {
-const VERSION = '0.11.0', BUILD = 48, SAVE_KEY = 'pfandwerk_proto_v1';
+const VERSION = '0.12.0', BUILD = 49, SAVE_KEY = 'pfandwerk_proto_v1';
 
 // ---------- Balancing-Werte (Startwerte laut GDD, per Playtest justieren) ----------
 const CFG = {
-  energyMax: 100, energyRegenSec: 6, energyRegenSecHungry: 18, // voll in 10 Min. (hungrig 30 Min.)
+  energyMax: 100, energyRegenSec: 12, energyRegenSecHungry: 36, // voll in 20 Min. (hungrig 60 Min.)
+  sickAfterSec: 600, sickWarnSec: 300, sickHealSec: 1800, sickEnergyMul: 0.5, sickEff: 0.7, // krank nach 10 Min. Hunger/Kälte; heilt von selbst nach 30 Min. gut versorgt
   hungerDecaySec: 20, warmthDecaySec: 30,
-  spawnSec: 2.5, maxOnStreet: 4, rareChanceStreet: 0.015, bundleChance: 0.3, bundleMin: 4, bundleMax: 8, // weniger Flaschen auf einmal, dafür ab und zu ein Beutel voller Flaschen
+  spawnSec: 2.5, maxOnStreet: 4, rareChanceStreet: 0.015, bundleChance: 0.42, bundleMin: 6, bundleMax: 12, // weniger Flaschen auf einmal, dafür ab und zu ein Beutel voller Flaschen
   gigEnergy: 12, gigBeats: 8, gigBeatValue: 0.2, gigAnsehenDiv: 100, gigSkillBonus: 0.1, schnorrBase: 2, schnorrBaseMin: 5, // Schnorren: 5 Min. ≈ 2 € × Ansehen/Wetter, längere Zeiten pro Minute etwas weniger
   becherBasePerH: 0.5, becherPerAnsehenPerH: 0.05, offlineFactor: 0.5,
   tripBase: 30, tripBaseMin: 5, tripExp: 0.95, jobBase: 8, jobBaseMin: 10, // Ausflug: 5 Min. = 30 Flaschen, längere Ausflüge pro Minute weniger ergiebig
@@ -438,7 +446,9 @@ const SHOP = {
     { id: 'suppe', name: 'Suppe', price: 2, satt: 35, warm: 15, desc: '+35 Sättigung, +15 Wärme' },
     { id: 'doener', name: 'Döner', price: 4.5, satt: 60, desc: '+60 Sättigung' },
     { id: 'hundefutter', name: 'Hundefutter', price: 1.5, dog: 50, needDog: true, desc: 'Macht deinen Hund satt (+50)' },
-    { id: 'dusche', name: 'Schwimmbad-Dusche', price: 3.5, buff: 600, desc: 'Gepflegt: +10 Ansehen für 10 Min.' }
+    { id: 'dusche', name: 'Schwimmbad-Dusche', price: 3.5, buff: 600, desc: 'Gepflegt: +10 Ansehen für 10 Min.' },
+    { id: 'medizin', name: 'Erkältungsmedizin', price: 5, med: 'k', desc: 'Macht dich sofort wieder gesund' },
+    { id: 'tierarzt', name: 'Tierarzt', price: 8, med: 'd', needDog: true, desc: 'Macht deinen Hund sofort wieder gesund' }
   ],
   kleidung: [
     { id: 'jacke', name: 'Second-Hand-Jacke', price: 12, ans: 5, warmMul: 0.6, stage: 1, desc: '+5 Ansehen, Wärme sinkt langsamer' },
@@ -512,7 +522,7 @@ const newState = () => ({
   stats: { earned: 0, bottles: 0, gigs: 0, playSec: 0, stage2At: null, stage3At: null, stage4At: null, stage5At: null, maxBon: 0, bons: 0, maxCombo: 0, perfectGig: 0, longSchnorr: 0 }, ach: {},
   earnLog: [], becherDay: '', intro: false, timeScale: 1, nextId: 1,
   xp: 0, level: 1, korken: 3, bonNr: 0, dog: null, daily: null,
-  gens: {}, tut: 0, sound: true, music: true, stocks: null, stockT: 0, runEarned: 0, legacy: { points: 0, runs: 0 }
+  gens: {}, tut: 0, sound: true, music: true, sick: { k: 0, kN: 0, kH: 0, d: 0, dN: 0, dH: 0 }, notify: true, stocks: null, stockT: 0, runEarned: 0, legacy: { points: 0, runs: 0 }
 });
 let S = newState();
 let ui = { tab: 'strasse', shopSub: 'essen', moreSub: 'erfolge', combo: 0, lastInsert: 0, gig: null };
@@ -537,7 +547,7 @@ const ansehen = () => {
   return Math.round(a);
 };
 const warmMul = () => SHOP.kleidung.reduce((m, c) => owns(c.id) ? m * c.warmMul : m, 1) * bestWohnen().warmMul;
-const eff = () => (S.warm < 25 ? 0.75 : 1) * (S.satt < 20 ? 0.8 : 1);
+const eff = () => (S.warm < 25 ? 0.75 : 1) * (S.satt < 20 ? 0.8 : 1) * (S.sick && S.sick.k ? CFG.sickEff : 1);
 const pages = () => [0, 1, 2].filter(p => RARES.slice(p * 4, p * 4 + 4).every(n => S.album[n])).length;
 const pfandMul = () => (1 + 0.04 * S.skills.handel) * (1 + 0.05 * pages()) * (genCount('recycling') ? 1.25 : 1);
 const becherPerH = () => (CFG.becherBasePerH + CFG.becherPerAnsehenPerH * ansehen()) * (S.stage >= 2 ? 1.5 : 1);
@@ -572,6 +582,7 @@ function renderMenu() {
   const tog = (a, on, l) => `<button class="tog${on ? ' on' : ''}" data-a="${a}" role="switch" aria-checked="${on}"><span>${l}</span><span class="sw"></span></button>`;
   $('dwpanel').innerHTML = `<div class="dwhead"><h2>Menü</h2><button class="dwx" data-a="menuClose" aria-label="Schließen">✕</button></div>
     <div class="dwsec"><h3>Ton</h3>${tog('togMusic', S.music !== false, 'Musik')}${tog('togSfx', S.sfxOn !== false, 'Geräusche')}</div>
+    <div class="dwsec"><h3>Benachrichtigungen</h3>${tog('togNotify', notifAvail() && S.notify !== false, 'Hinweise aufs Handy')}<p>${notifAvail() ? 'Wenn die App zu ist: zurück vom Schnorren oder Revier, Job erledigt, Tasche voll, Hunger, Kälte, Hund hungrig, Energie voll.' : 'Gibt es nur in der App (Android/iOS).'}</p></div>
     <div class="dwsec"><h3>Grafik</h3><p>Niedrig läuft auf älteren Handys flüssig und schont den Akku. Mittel und Hoch zeigen Schatten.</p>
       <div class="subtabs" style="margin:0">${[['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']].map(([k, l]) => `<button class="${(S.gfx || 'niedrig') === k ? 'on' : ''}" data-a="gfx" data-q="${k}">${l}</button>`).join('')}</div></div>
     <div class="dwsec"><h3>Namen</h3><input id="pName" class="inp" maxlength="20" value="${esc(S.name)}" aria-label="Name der Figur">
@@ -851,7 +862,7 @@ function stiftung() {
   closeModal(); ui.tab = 'strasse';
   modal(`<h2>Stiftung gegründet!</h2><p>${esc(S.name)} startet neu – aber nie wieder bei null: Alle Einnahmen sind jetzt dauerhaft <b>+${Math.round((legacyMul() - 1) * 100)} %</b> höher.</p><p>Kronkorken, Erfolge, Album, Level und dein Hund bleiben.</p><button class="btn" data-a="close">Los geht's</button>`);
 }
-const dogHappy = () => !!(S.dog && S.dog.hunger >= 25);
+const dogHappy = () => !!(S.dog && S.dog.hunger >= 25 && !(S.sick && S.sick.d));
 const skipCost = () => S.activity ? Math.max(1, Math.ceil((S.activity.end - S.gameTime) / 600)) : 0;
 const UPGRADE_PATH = [['transport', 'rucksack'], ['kleidung', 'jacke'], ['instrument', 'gitarre'], ['wohnen', 'schlafsack'], ['kleidung', 'arbeit'],
   ['transport', 'wagen'], ['helper', 1], ['wohnen', 'notunterkunft'], ['transport', 'anhaenger'], ['kleidung', 'casual'], ['helper', 2], ['wohnen', 'wg'], ['transport', 'lastenrad'], ['kleidung', 'anzug'], ['wohnen', 'wohnung'], ['transport', 'transporter'], ['transport', 'flotte'], ['kleidung', 'designer'], ['wohnen', 'loft'], ['wohnen', 'villa']];
@@ -871,7 +882,8 @@ function addMoney(x) {
 // Hinweise: kleine Spiel-Pillen am unteren Rand der Szene (sonst über der Tab-Leiste).
 // Gleiche Meldungen werden zusammengefasst („×3“), höchstens 2 gleichzeitig, Antippen schließt.
 function toastKind(msg) {
-  if (/nicht genug|keine |zu erschöpft|defekt|voll|unterwegs|warten|fehlt|leer/i.test(msg)) return 'bad';
+  if (/krank|nicht genug|keine |zu erschöpft|defekt|voll|unterwegs|warten|fehlt|leer/i.test(msg) && !/wieder gesund|erholt|energie wieder voll/i.test(msg)) return 'bad';
+  if (/wieder gesund|erholt|verdoppelt/i.test(msg)) return 'good';
   if (/sammelflasche|erfolg|stufe|level|geschafft|neu im album|millionär/i.test(msg)) return 'star';
   if (/\+|abgegeben|eingelöst|gekauft|verdient|erhalten|an$/i.test(msg)) return 'good';
   return 'info';
@@ -880,7 +892,7 @@ const TOAST_ICON = { bad: '!', good: '✓', star: '★', info: 'i' };
 function toastPlace() {
   const box = $('toasts'), sc = $('scene'), tabs = $('tabs');
   if (sc && sc.getBoundingClientRect().height) box.style.bottom = Math.max(8, innerHeight - sc.getBoundingClientRect().bottom + 12) + 'px';
-  else box.style.bottom = ((tabs && tabs.getBoundingClientRect().height) || 80) + 14 + 'px';
+  else box.style.bottom = ((tabs && tabs.getBoundingClientRect().height) || 80) + (ADS.bannerH || 0) + 14 + 'px';
 }
 function toast(msg) {
   const box = $('toasts'); toastPlace();
@@ -1015,8 +1027,10 @@ function buy(cat, id) {
   const once = cat !== 'essen';
   if (once && owns(id)) return;
   if (it.needDog && !S.dog) return;
+  if (it.med && !(S.sick && S.sick[it.med])) return toast(it.med === 'd' ? `${S.dog.name} ist gesund.` : `${S.name} ist gesund.`);
   if (S.money < it.price) return toast('Nicht genug Geld.');
   S.money -= it.price;
+  if (it.med) { heal(it.med); return; }
   if (once) { S.owned.push(id); toast(`${it.name} gekauft.`); return; }
   if (it.satt) S.satt = clamp(S.satt + it.satt, 0, 100);
   if (it.warm) S.warm = clamp(S.warm + it.warm, 0, 100);
@@ -1037,6 +1051,7 @@ function startActivity(kind, id) {
   if (S.activity) return toast('Du bist gerade beschäftigt.');
   const d = (kind === 'revier' ? REVIERE : JOBS).find(x => x.id === id);
   if (kind === 'revier' && d.need && !owns(d.need)) return toast('Dafür brauchst du mehr Transportplatz.');
+  if (kind === 'job' && S.sick && S.sick.k) return toast('Krank kannst du nicht arbeiten – erst Medizin.');
   if (kind === 'job' && (ansehen() < d.ans || (d.cloth && !owns(d.cloth)))) return toast('Voraussetzungen fehlen.');
   if (S.energy < d.energy) return toast('Zu wenig Energie.');
   S.energy -= d.energy;
@@ -1057,17 +1072,170 @@ function completeActivity(quiet) {
     msg = `${d.name}: ${got} Flaschen gesammelt` + (n > got ? ` (${n - got} passten nicht mehr rein)` : '');
     if (Math.random() < (dogHappy() ? 0.4 : 0.25)) addRare();
     did('trip');
+    ui.lastAct = { bottles: got };
+    if (!quiet) { modal(`<h2>Zurück!</h2><p>${msg}.</p>${got ? offerDouble(() => { const g2 = addBottles(got); toast(`+${g2} Flaschen`, 'good'); renderHud(); }) : ''}<button class="btn" data-a="close" style="width:100%;margin-top:8px">Weiter</button>`); return msg; }
   } else if (a.kind === 'schnorr') {
     const v = schnorrPay(a.min); addMoney(v); did('schnorr', a.min / 5); if (a.min >= 60) S.stats.longSchnorr++;
     msg = `${a.min} Min. geschnorrt: Im Becher liegen ${eur(v)}`;
-    ui.lastSchnorr = msg;
-    if (!quiet) modal(`<h2>Danke!</h2><p>${msg}.</p><button class="btn" data-a="close">Weiter</button>`);
+    ui.lastSchnorr = msg; ui.lastAct = { money: v };
+    if (!quiet) modal(`<h2>Danke!</h2><p>${msg}.</p>${offerDouble(() => { addMoney(v); toast(`+${eur(v)}`, 'good'); renderHud(); })}<button class="btn" data-a="close" style="width:100%;margin-top:8px">Weiter</button>`);
     return msg;
   } else {
-    addMoney(a.pay); did('job'); msg = `${a.name} erledigt: ${eur(a.pay)} verdient`;
+    addMoney(a.pay); did('job'); msg = `${a.name} erledigt: ${eur(a.pay)} verdient`; ui.lastAct = { money: a.pay };
+    if (!quiet) { modal(`<h2>Feierabend!</h2><p>${msg}.</p>${offerDouble(() => { addMoney(a.pay); toast(`+${eur(a.pay)}`, 'good'); renderHud(); })}<button class="btn" data-a="close" style="width:100%;margin-top:8px">Weiter</button>`); return msg; }
   }
   if (!quiet) toast(msg);
   return msg;
+}
+
+// ---------- Krank (Figur und Hund) ----------
+// Wer 10 Min. am Stück hungert oder friert, wird krank; der Hund, wenn er 10 Min. hungrig ist.
+// Krank: Energie lädt halb so schnell, 30 % weniger Einnahmen, keine Jobs. Krank ist der Hund ohne Boni.
+// Heilung: Medizin/Tierarzt sofort, Gratis-Medizin per Video, oder von selbst nach 30 Min. gut versorgt.
+function sickTick(dt) {
+  const k = S.sick || (S.sick = { k: 0, kN: 0, kH: 0, d: 0, dN: 0, dH: 0 });
+  const bad = S.warm < 25 || S.satt < 20;
+  if (!k.k) {
+    k.kN = bad ? k.kN + dt : Math.max(0, k.kN - dt);
+    if (k.kN >= CFG.sickAfterSec) { k.k = 1; k.kN = 0; k.kH = 0; sickNote('k'); }
+  } else if (S.satt >= 50 && S.warm >= 50) { k.kH += dt; if (k.kH >= CFG.sickHealSec) heal('k', true); }
+  if (S.dog) {
+    const dbad = S.dog.hunger < 25;
+    if (!k.d) {
+      k.dN = dbad ? k.dN + dt : Math.max(0, k.dN - dt);
+      if (k.dN >= CFG.sickAfterSec) { k.d = 1; k.dN = 0; k.dH = 0; sickNote('d'); }
+    } else if (S.dog.hunger >= 50) { k.dH += dt; if (k.dH >= CFG.sickHealSec) heal('d', true); }
+  }
+}
+function sickNote(w) {
+  sfx('bad');
+  toast(w === 'd' ? `${S.dog.name} ist krank geworden!` : `${S.name} ist krank geworden!`, 'bad');
+  if (ui.tab === 'strasse') renderStreet();
+}
+function heal(w, self) {
+  const k = S.sick; if (!k) return;
+  if (w === 'd') { k.d = 0; k.dN = 0; k.dH = 0; } else { k.k = 0; k.kN = 0; k.kH = 0; }
+  const who = w === 'd' ? (S.dog ? S.dog.name : 'Dein Hund') : S.name;
+  toast(self ? `${who} hat sich erholt.` : `${who} ist wieder gesund!`, 'good'); sfx('coin');
+  if (ui.tab === 'strasse') renderStreet(); else render();
+}
+function sickInfo() {
+  const k = S.sick || {}, rows = [];
+  const medK = SHOP.essen.find(x => x.id === 'medizin'), medD = SHOP.essen.find(x => x.id === 'tierarzt');
+  if (k.k) rows.push(`<div class="card"><h3>🤒 ${esc(S.name)} ist krank</h3><p>Energie lädt nur halb so schnell, du verdienst 30 % weniger und kannst keine Jobs annehmen.</p><p style="color:var(--mute);font-size:13px">Von selbst gesund: 30 Min. lang satt und warm (beides ab 50) – noch ${fmtT(Math.max(0, CFG.sickHealSec - k.kH))}${S.satt >= 50 && S.warm >= 50 ? '' : ' (läuft gerade nicht)'}.</p><button class="btn acc" data-a="medBuy" data-w="k" style="width:100%" ${S.money < medK.price ? 'disabled' : ''}>💊 ${medK.name} · ${eur(medK.price)}</button>${adBtnHtml('Gratis-Medizin', 'medAd', 'k')}</div>`);
+  if (k.d && S.dog) rows.push(`<div class="card"><h3>🤒 ${esc(S.dog.name)} ist krank</h3><p>Ein kranker Hund findet keine zusätzlichen Flaschen, bringt kein Ansehen und verjagt keine Konkurrenz.</p><p style="color:var(--mute);font-size:13px">Von selbst gesund: 30 Min. lang gut gefüttert (ab 50) – noch ${fmtT(Math.max(0, CFG.sickHealSec - k.dH))}${S.dog.hunger >= 50 ? '' : ' (läuft gerade nicht)'}.</p><button class="btn acc" data-a="medBuy" data-w="d" style="width:100%" ${S.money < medD.price ? 'disabled' : ''}>🩺 ${medD.name} · ${eur(medD.price)}</button>${adBtnHtml('Gratis-Tierarzt', 'medAd', 'd')}</div>`);
+  if (!rows.length) return toast('Alle sind gesund.');
+  modal(`<h2>Krank</h2>${rows.join('')}<button class="btn ghost" data-a="close" style="width:100%">Später</button>`);
+}
+
+// ---------- Werbung (AdMob) ----------
+// live:false = Google-Testanzeigen. Für echte Werbung: live:true und die Anzeigenblock-IDs aus AdMob eintragen
+// (App-ID zusätzlich in android/app/src/main/res/values/strings.xml und ios/App/App/Info.plist).
+// Im Browser-Prototyp zeigt ein Platzhalter, wo Banner und Video erscheinen.
+const ADS_CFG = { live: false,
+  android: { banner: '', reward: '' },
+  ios: { banner: '', reward: '' } };
+const ADT = { android: { banner: 'ca-app-pub-3940256099942544/9214589741', reward: 'ca-app-pub-3940256099942544/5224354917' },
+  ios: { banner: 'ca-app-pub-3940256099942544/2435281174', reward: 'ca-app-pub-3940256099942544/1712485313' } };
+const ADS = { native: false, ok: false, A: null, plat: '', rewReady: false, busy: false, banner: false, bannerH: 0 };
+const adId = k => { const c = ADS_CFG[ADS.plat] || {}; return ADS_CFG.live && c[k] ? c[k] : ADT[ADS.plat][k]; };
+async function adsInit() {
+  const CP = window.Capacitor;
+  if (!(CP && CP.isNativePlatform && CP.isNativePlatform())) { adBannerWeb(); return; }
+  const A = CP.Plugins && CP.Plugins.AdMob; if (!A) return;
+  ADS.native = true; ADS.A = A; ADS.plat = CP.getPlatform();
+  try {
+    if (ADS.plat === 'ios') { try { const st = await A.trackingAuthorizationStatus(); if (st && st.status === 'notDetermined') await A.requestTrackingAuthorization(); } catch (e) { /* ignorieren */ } }
+    let ci = await A.requestConsentInfo(); if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') ci = await A.showConsentForm();
+    if (ci && ci.canRequestAds === false) return;
+    await A.initialize({ initializeForTesting: !ADS_CFG.live, maxAdContentRating: 'T' }); ADS.ok = true;
+    A.addListener('onRewardedVideoAdDismissed', () => { ADS.rewReady = false; adLoad(); });
+    A.addListener('bannerAdSizeChanged', i => { ADS.bannerH = (i && i.height) || 0; adPad(); });
+    adLoad(); adBannerShow();
+  } catch (e) { console.log('Werbung', e); }
+}
+async function adLoad() { if (!ADS.ok) return; try { await ADS.A.prepareRewardVideoAd({ adId: adId('reward'), isTesting: !ADS_CFG.live }); ADS.rewReady = true; } catch (e) { setTimeout(adLoad, 30000); } }
+function tabsH() { const t = document.getElementById('tabs'); return t ? t.offsetHeight : 64; }
+async function adBannerShow() {
+  if (!ADS.ok || ADS.banner) return;
+  try { await ADS.A.showBanner({ adId: adId('banner'), adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: tabsH(), isTesting: !ADS_CFG.live }); ADS.banner = true; if (!ADS.bannerH) ADS.bannerH = 56; adPad(); } catch (e) { /* kein Banner */ }
+}
+function adBannerWeb() {
+  if (document.getElementById('adWeb')) return;
+  const d = document.createElement('div'); d.id = 'adWeb'; d.className = 'adweb'; d.setAttribute('aria-label', 'Werbefläche');
+  d.innerHTML = '<span>Anzeige</span> Platz für ein Werbebanner (in der App von Google)';
+  document.body.appendChild(d); ADS.bannerH = 50; adPad();
+}
+function adPad() {
+  document.documentElement.style.setProperty('--adH', (ADS.bannerH || 0) + 'px');
+  const w = document.getElementById('adWeb'); if (w) w.style.bottom = tabsH() + 'px';
+}
+function adBtnHtml(label, act, w) { return `<button class="btn ghost adbtn" data-a="${act}"${w ? ` data-w="${w}"` : ''} style="width:100%;margin-top:8px">🎬 ${label} <small>(Video)</small></button>`; }
+async function adReward(onOk) {
+  if (ADS.busy) return;
+  if (!ADS.native) { adFakeVideo(onOk); return; }
+  if (!ADS.ok || !ADS.rewReady) { toast('Gerade kein Video verfügbar – bitte später nochmal.'); return; }
+  ADS.busy = true; musicStop(); let got = false;
+  try { const r = await ADS.A.showRewardVideoAd(); got = !!r; } catch (e) { /* abgebrochen */ }
+  ADS.busy = false; ADS.rewReady = false; adLoad(); musicStart();
+  if (got) { onOk(); sfx('coin'); } else toast('Video abgebrochen – keine Belohnung.');
+}
+function adFakeVideo(onOk) {
+  ADS.busy = true; let n = 5;
+  const o = document.createElement('div'); o.className = 'adfake';
+  o.innerHTML = `<div><b>Werbevideo</b><p>Platzhalter für den Prototyp – in der App läuft hier ein kurzes Video von Google.</p><span id="adN">${n}</span></div>`;
+  document.body.appendChild(o);
+  const t = setInterval(() => { n--; const e = document.getElementById('adN'); if (e) e.textContent = n; if (n <= 0) { clearInterval(t); o.remove(); ADS.busy = false; onOk(); sfx('coin'); } }, 1000);
+}
+// Doppelte Einnahme: Ergebnis-Fenster bieten einmalig „Verdoppeln“ per Video an.
+function offerDouble(apply) { ui.adOffer = apply; return adBtnHtml('Doppelt kassieren', 'adDouble'); }
+
+// ---------- Benachrichtigungen (App) ----------
+// Beim Verlassen der App werden lokale Hinweise geplant und beim Zurückkommen gelöscht.
+const NOTIF = { P: null, ok: false };
+function notifAvail() { const CP = window.Capacitor; return !!(CP && CP.isNativePlatform && CP.isNativePlatform() && CP.Plugins && CP.Plugins.LocalNotifications); }
+async function notifInit() {
+  if (!notifAvail()) return; NOTIF.P = window.Capacitor.Plugins.LocalNotifications;
+  try { let p = await NOTIF.P.checkPermissions(); if (p.display !== 'granted' && S.notify !== false && S.intro) p = await NOTIF.P.requestPermissions(); NOTIF.ok = p.display === 'granted'; } catch (e) { /* nicht verfügbar */ }
+  try { await NOTIF.P.createChannel({ id: 'spiel', name: 'Spiel-Hinweise', description: 'Zurück vom Schnorren, Tasche voll, Hunger, Kälte …', importance: 3 }); } catch (e) { /* iOS/alt */ }
+}
+// Liste der geplanten Hinweise: [Sekunden ab jetzt, Titel, Text]
+function notifPlan() {
+  const out = [], nm = S.name, add = (sec, t, b) => { if (sec >= 60 && sec <= 86400) out.push([Math.round(sec), t, b]); };
+  const a = S.activity;
+  if (a) {
+    const left = a.end - S.gameTime;
+    if (a.kind === 'schnorr') add(left, `${nm} ist zurück vom Schnorren`, 'Schau nach, was im Becher liegt 🪙');
+    else if (a.kind === 'revier') add(left, `${nm} ist zurück: ${a.name}`, 'Die Tasche ist voller Flaschen – ab zum Automaten!');
+    else add(left, `Job erledigt: ${a.name}`, `${nm} hat sein Geld verdient.`);
+  }
+  const tmax = bestWohnen().tmax * 3600, free = capacity() - totalBottles();
+  if (S.helper && S.stage >= 2 && free > 0) { const h = CFG.helpers[S.helper - 1], sec = free / (h.perH * CFG.offlineFactor / 3600); if (sec < tmax) add(sec, 'Tasche voll', `${h.name.replace(/^Kumpel /, '')} hat die Tasche vollgesammelt – Zeit für den Pfandautomaten.`); }
+  if (S.satt > 25) add((S.satt - 25) * CFG.hungerDecaySec, `${nm} hat Hunger`, 'Ein Brötchen oder eine Suppe wäre jetzt gut.');
+  if (S.warm > 25) add((S.warm - 25) * CFG.warmthDecaySec / Math.max(0.05, warmMul()), `${nm} friert`, 'Ein heißer Tee wärmt wieder auf.');
+  if (S.dog && S.dog.hunger > 25) add((S.dog.hunger - 25) * 40, `${S.dog.name} hat Hunger`, 'Dein Hund wartet auf sein Futter 🦴');
+  const miss = CFG.energyMax - S.energy; if (miss > 5) add(miss * CFG.energyRegenSec, 'Energie wieder voll', 'Die Straße wartet – neue Flaschen liegen bereit.');
+  return out;
+}
+async function notifSchedule() {
+  if (!NOTIF.P || !NOTIF.ok || S.notify === false || !S.intro) return;
+  try {
+    await notifCancel();
+    const now = Date.now(), list = notifPlan().sort((x, y) => x[0] - y[0]).slice(0, 8);
+    if (!list.length) return;
+    await NOTIF.P.schedule({ notifications: list.map((n, i) => ({ id: 100 + i, title: n[1], body: n[2], channelId: 'spiel', smallIcon: 'ic_stat_pfandwerk', iconColor: '#ff7a5a', schedule: { at: new Date(now + n[0] * 1000), allowWhileIdle: true } })) });
+  } catch (e) { console.log('Hinweise', e); }
+}
+async function notifCancel() {
+  if (!NOTIF.P) return;
+  try { const p = await NOTIF.P.getPending(); if (p && p.notifications && p.notifications.length) await NOTIF.P.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) }); } catch (e) { /* nichts */ }
+}
+async function notifToggle() {
+  if (!notifAvail()) { toast('Benachrichtigungen gibt es nur in der App.'); return; }
+  S.notify = S.notify === false;
+  if (S.notify) { try { const p = await NOTIF.P.requestPermissions(); NOTIF.ok = p.display === 'granted'; if (!NOTIF.ok) toast('Bitte in den Handy-Einstellungen erlauben.'); } catch (e) { /* nichts */ } }
+  else notifCancel();
+  save(); renderMenu();
 }
 function newWeather() {
   let r = Math.random() * Object.values(WEATHER).reduce((a, b) => a + b.w, 0);
@@ -1093,6 +1261,11 @@ function helperRun(sec, factor) {
   BOTTLES.forEach((b, i) => { const k = i === BOTTLES.length - 1 ? left : Math.min(left, Math.round(n * b.w / 100)); S.inv[b.id] += k; left -= k; });
   S.stats.bottles += n; return n;
 }
+function addBottles(n) {
+  n = Math.min(n, Math.max(0, capacity() - totalBottles())); let left = n;
+  BOTTLES.forEach((b, i) => { const k = i === BOTTLES.length - 1 ? left : Math.min(left, Math.round(n * b.w / 100)); S.inv[b.id] += k; left -= k; });
+  S.stats.bottles += n; return n;
+}
 function maybeDog() {
   if (S.dog || S.stats.bottles < 40 || ui.dogAsked) return;
   ui.dogAsked = true;
@@ -1108,8 +1281,9 @@ function tick(dt) {
   S.gameTime += dt; S.stats.playSec += dt;
   if (S.dog) S.dog.hunger = clamp(S.dog.hunger - dt / 40, 0, 100);
   ensureDaily();
-  const rate = S.satt > 30 ? 1 / CFG.energyRegenSec : 1 / CFG.energyRegenSecHungry;
+  const rate = (S.satt > 30 ? 1 / CFG.energyRegenSec : 1 / CFG.energyRegenSecHungry) * (S.sick && S.sick.k ? CFG.sickEnergyMul : 1);
   S.energy = clamp(S.energy + dt * rate, 0, CFG.energyMax);
+  sickTick(dt);
   S.satt = clamp(S.satt - dt / CFG.hungerDecaySec, 0, 100);
   S.warm = clamp(S.warm - dt / CFG.warmthDecaySec * WEATHER[S.weather].warm * warmMul(), 0, 100);
   addMoney(becherPerH() / 3600 * dt);
@@ -1395,7 +1569,7 @@ function tutHighlight() {
   if (hl === 'cta') { const c = $('cta'); if (c) c.parentElement.classList.add('pulse'); }
   if (hl === 'shop') { const t = document.querySelector('.tab[data-t="shop"]'); if (t) t.classList.add('pulse'); }
 }
-const streetKey = () => `${S.konkurrentUntil > S.gameTime}|${S.name}|${S.dog ? S.dog.name : ''}|${S.weather}|${!!S.activity}|${!!S.dog}|${dogHappy()}|${S.owned.join(',')}|${S.stage}|${S.satt < 25}|${S.warm < 25}|${Object.keys(S.gens || {}).join(',')}|${S.tut}`;
+const streetKey = () => `${S.sick ? [S.sick.k, S.sick.d, S.sick.kN >= CFG.sickWarnSec].join('') : ''}|${S.konkurrentUntil > S.gameTime}|${S.name}|${S.dog ? S.dog.name : ''}|${S.weather}|${!!S.activity}|${!!S.dog}|${dogHappy()}|${S.owned.join(',')}|${S.stage}|${S.satt < 25}|${S.warm < 25}|${Object.keys(S.gens || {}).join(',')}|${S.tut}`;
 const cardsKey = () => `${S.satt < 25}|${S.warm < 25}|${dogHappy()}|${S.daily ? S.daily.tasks.map(t => t.done ? 1 : Math.floor(t.prog / 5)).join('') : ''}|${S.level}|${Math.floor(S.money)}|${S.stage}|${!!S.activity}|${S.korken}`;
 const ctaText = () => { const n = totalBottles(); return n ? `Pfand abgeben · ${n}` : S.bon > 0 ? `Bon einlösen · ${eur(S.bon)}` : 'Flaschen sammeln'; };
 function dogSvg() {
@@ -2102,9 +2276,14 @@ function thinkBubble() {
   const lines = [];
   if (S.satt < 25) lines.push(['🍞', 'Hab Hunger …']);
   if (S.warm < 25) lines.push(['🥶', 'Mir ist kalt …']);
-  if (S.dog && !dogHappy()) lines.push(['🦴', `${esc(S.dog.name)} hat Hunger`]);
+  const sk = S.sick || {};
+  if (sk.k) lines.push(['🤒', 'Mir geht\'s nicht gut …']);
+  else if (sk.kN >= CFG.sickWarnSec) lines.push(['🤧', 'Ich werd noch krank …']);
+  if (S.dog && sk.d) lines.push(['🤒', `${esc(S.dog.name)} ist krank`]);
+  else if (S.dog && !dogHappy()) lines.push(['🦴', `${esc(S.dog.name)} hat Hunger`]);
   if (!lines.length) return '';
-  return `<button class="think" data-a="goShop" aria-label="${lines.map(l => l[1]).join(', ')} – zum Shop">${lines.map(([i, t]) => `<span><i>${i}</i>${t}</span>`).join('')}<small>Tippen: Shop</small></button>`;
+  const sickAct = sk.k || (S.dog && sk.d);
+  return `<button class="think" data-a="${sickAct ? 'sickInfo' : 'goShop'}" aria-label="${lines.map(l => l[1]).join(', ')} – zum Shop">${lines.map(([i, t]) => `<span><i>${i}</i>${t}</span>`).join('')}<small>Tippen: ${sickAct ? 'Medizin' : 'Shop'}</small></button>`;
 }
 function renderStreet() {
   ui.streetKey = streetKey(); ui.cardsKey = cardsKey(); setTimeout(tutHighlight, 0);
@@ -2178,7 +2357,7 @@ function schnorrCard() {
 function statusCard() {
   const g = stageDef(), bar = (id, l, c) => `<div class="stb" id="${id}w"><span>${l}</span><i><b id="${id}" style="background:${c}"></b></i><em id="${id}v"></em></div>`;
   return `<div class="card stcard"><div class="stbars">${bar('stS', 'Satt', '#f5b83d')}${bar('stW', 'Wärme', '#ff7a5a')}${S.dog ? bar('stD', esc(S.dog.name.slice(0, 10)), '#c8873a') : ''}</div>
-    <div class="stchips">${S.stage < 5 ? '<span title="In dieser Stufe verdient">💶 Verdient <b id="stE"></b></span>' : ''}<span title="Ansehen">👑 Ansehen <b id="stA"></b></span><span>Stufe <b>${S.stage}</b>/5</span>${(S.legacy && S.legacy.points) || S.stage >= 5 ? `<span data-a="stiftungInfo" style="cursor:pointer">🏛 Stiftung <b>${(S.legacy && S.legacy.points) || 0} P.</b> (+${Math.round((legacyMul() - 1) * 100)} %)${S.stage >= 5 ? ` · Neustart: +${stiftungPoints()}` : ''}</span>` : ''}</div></div>`;
+    <div class="stchips">${S.sick && (S.sick.k || (S.dog && S.sick.d)) ? `<span class="sickchip" data-a="sickInfo">🤒 ${S.sick.k && S.dog && S.sick.d ? 'Beide krank' : S.sick.k ? esc(S.name) + ' krank' : esc(S.dog.name) + ' krank'}</span>` : ''}${S.stage < 5 ? '<span title="In dieser Stufe verdient">💶 Verdient <b id="stE"></b></span>' : ''}<span title="Ansehen">👑 Ansehen <b id="stA"></b></span><span>Stufe <b>${S.stage}</b>/5</span>${(S.legacy && S.legacy.points) || S.stage >= 5 ? `<span data-a="stiftungInfo" style="cursor:pointer">🏛 Stiftung <b>${(S.legacy && S.legacy.points) || 0} P.</b> (+${Math.round((legacyMul() - 1) * 100)} %)${S.stage >= 5 ? ` · Neustart: +${stiftungPoints()}` : ''}</span>` : ''}</div></div>`;
 }
 function statusUpdate() {
   const set = (id, v, low) => { if (!$(id)) return; $(id).style.width = clamp(v, 0, 100) + '%'; $(id + 'v').textContent = Math.round(v); $(id + 'w').classList.toggle('low', low); };
@@ -2241,8 +2420,11 @@ function renderMehr() {
       <div class="subtabs" style="margin:8px 0 0">${[['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']].map(([k, l]) => `<button class="${(S.gfx || 'niedrig') === k ? 'on' : ''}" data-a="gfx" data-q="${k}">${l}</button>`).join('')}</div></div>` + gpgCard();
   } else if (ui.moreSub === 'hilfe') {
     body = `<div class="card"><h3>So spielst du</h3><p>1. Sammle auf der Straße Flaschen, bis die Tüte voll ist.<br>2. Wirf sie am Automaten ein – schnell hintereinander gibt Kombo-Bonus – und löse den Bon ein.<br>3. Kauf Essen, Kleidung und einen Rucksack. Kleidung bringt Ansehen und Wärme.<br>4. Mit einem Instrument machst du Straßenmusik im Rhythmus-Spiel. Beim Schnorren wählst du 5, 15, 30 oder 60 Minuten – der Betrag zeigt sich am Ende.<br>5. Hast du in Stufe 1 insgesamt 1.400 € verdient (Ausgeben ist erlaubt) und 20 Ansehen, steigst du zum Sammler-Profi auf: Reviere, Jobs, Album. Stufe 3: 2.500 € in Stufe 2 verdient und 60 Ansehen.<br>6. In Stufe 2 kannst du unter „Unterwegs“ Kumpel Ede einstellen, der nebenbei sammelt.<br>Nach 40 Flaschen läuft dir ein Hund zu – gefüttert findet er mehr Flaschen. Tagesaufgaben bringen Geld und Kronkorken; mit Kronkorken beendest du Ausflüge sofort. Jedes Level füllt die Energie auf.<br>7. Ab Stufe 3 kaufst du Geschäfte, die automatisch verdienen. Stufe 4: 220.000 € verdient und 100 Ansehen, Stufe 5: 12 Mio. € verdient und 150 Ansehen. Als Millionär kannst du eine Stiftung gründen und mit dauerhaftem Bonus neu starten.</p><p>Sättigung und Wärme sinken mit der Zeit. Sind sie niedrig, lädt Energie langsamer und du verdienst weniger – aber niemand stirbt.</p></div>
+    <div class="card"><h3>Krank werden</h3><p>Hungert oder friert ${esc(S.name)} 10 Minuten am Stück (Satt unter 20 oder Wärme unter 25), wird er krank – ab 5 Minuten warnt die Gedankenblase. Krank lädt die Energie halb so schnell, du verdienst 30 % weniger und kannst keine Jobs annehmen. Ein Hund, der 10 Minuten hungrig ist, wird ebenfalls krank und bringt dann keine Boni.</p><p>Gesund machen: Erkältungsmedizin (5 €) bzw. Tierarzt (8 €) unter Shop → Essen & Pflege, Gratis-Medizin per Video, oder 30 Minuten gut versorgt (satt und warm ab 50) – dann erholt er sich von selbst. Niemand stirbt.</p></div>
+    <div class="card"><h3>Werbung</h3><p>PFANDWERK ist kostenlos und wird über Werbung bezahlt. Unten über den Reitern steht ein kleines Banner. Freiwillig kannst du ein kurzes Video ansehen und dafür die Einnahme <b>verdoppeln</b>: nach dem Schnorren, nach einem Auftritt, nach einem Revier oder Job und beim Offline-Ertrag („Willkommen zurück“). Kranke bekommen per Video Gratis-Medizin.</p></div>
+    <div class="card"><h3>Benachrichtigungen</h3><p>In der App meldet sich PFANDWERK, wenn sie geschlossen ist: zurück vom Schnorren oder Revier, Job erledigt, Tasche vom Helfer voll, Hunger, Kälte, Hund hungrig und Energie wieder voll. Ausschalten im Menü ☰.</p></div>
     <div class="card"><h3>Die Statistik erklärt</h3><p>Unter Mehr → Statistik siehst du, wie dein Spiel läuft:</p><dl class="explain"><dt>Spielzeit</dt><dd>Wie lange die App offen war (Minuten:Sekunden, ab 1 Stunde „Std.“). Zeit mit geschlossener App zählt nicht mit.</dd><dt>Verdient gesamt</dt><dd>Alles Geld, das du je eingenommen hast – Bons, Schnorren, Musik, Ausflüge, Geschäfte, Becher. Ausgaben werden nicht abgezogen.</dd><dt>Ertrag pro Std.</dt><dd>Was du in den letzten 10 Minuten verdient hast, hochgerechnet auf eine Stunde. Zeigt, wie viel du gerade „schaffst“ – schwankt stark, z. B. direkt nach dem Bon-Einlösen.</dd><dt>Flaschen gesammelt</dt><dd>Alle Flaschen – von der Straße, von Ausflügen und von deinen Helfern.</dd><dt>Auftritte</dt><dd>Wie oft du Straßenmusik gemacht hast.</dd><dt>Stufe 2–5 erreicht nach</dt><dd>Spielzeit, nach der du die Stufe geschafft hast. „–“ heißt: noch nicht erreicht.</dd><dt>Stiftungspunkte</dt><dd>Deine Punkte für den Neustart (je Punkt +10 % auf alle Einnahmen).</dd><dt>Als JSON kopieren</dt><dd>Kopiert deinen Spielstand als Text (Sicherung oder zum Weitergeben bei Fehlern).</dd><dt>Neu starten</dt><dd>Löscht den kompletten Spielstand – nicht dasselbe wie die Stiftung.</dd></dl></div>
-    <div class="card"><button class="btn ghost" data-a="tutRestart" style="width:100%">Tutorial neu starten</button></div><div class="card"><h3>Changelog</h3><table><tr><td><b>v0.11.0 · Build 48</b> – 04.12.2026<br>Stufenziel zählt jetzt das in der Stufe <b>verdiente</b> Geld statt Bargeld – Einkäufe bremsen den Aufstieg nicht mehr (Zielwerte neu durchgerechnet: Stufe 2 bei 1.400 €, Stufe 3 bei 2.500 €, Stufe 4 bei 220.000 €, Stufe 5 bei 12 Mio. € – jeweils in der Stufe verdient; rechnerisch je 3–5 Std.). Anzeige „💶 Verdient“ in der Zustandsanzeige. Konkurrenz im Revier ist sichtbar: Sammler mit Einkaufswagen in der Szene, rote Anzeige mit Restzeit (90 Sek.). Antippen erklärt es und bietet Reaktionen: Hund bellt ihn weg (wenn satt), Revier teilen (+2 Ansehen) oder abwarten.</td><td></td></tr><tr><td><b>v0.10.14 · Build 47</b> – 03.12.2026<br>Hilfe „Die Statistik erklärt“: Darstellung repariert – Begriff und Erklärung stehen jetzt untereinander statt in einer zu breiten Tabelle, die über den Rand lief.</td><td></td></tr><tr><td><b>v0.10.13 · Build 46</b> – 03.12.2026<br>Hilfe erklärt jetzt jede Zeile der Statistik (Spielzeit, Verdient gesamt, Ertrag pro Std., Flaschen, Auftritte, Stufen-Zeiten, Stiftungspunkte, Spielstand-Knöpfe). Die Statistik verlinkt dorthin.</td><td></td></tr><tr><td><b>v0.10.12 · Build 45</b> – 03.12.2026<br>Bereich „Dev & Balance“ unter Mehr heißt jetzt „Statistik“ (Spielzeit, Verdienst, Flaschen, Stufen-Zeiten, Spielstand).</td><td></td></tr><tr><td><b>v0.10.11 · Build 44</b> – 03.12.2026<br>Zeitraffer und Cheats aus „Mehr → Dev & Balance“ ins Menü ☰ unter „Mehr“ verschoben. „Werte auffüllen“ füttert jetzt auch den Hund.</td><td></td></tr><tr><td><b>v0.10.10 · Build 43</b> – 03.12.2026<br>Hunger-, Kälte- und Hunde-Warnung erscheinen jetzt als Gedankenblase neben der Figur („Hab Hunger …“, „Mir ist kalt …“, „Fiete hat Hunger“); Antippen öffnet den Shop. Die große Warnkarte unter dem Bild entfällt, dadurch rückt „Flaschen sammeln“ wieder nach oben.</td><td></td></tr><tr><td><b>v0.10.9 · Build 42</b> – 03.12.2026<br>Level aus der Zustandsanzeige entfernt – es steht schon oben im Stern.</td><td></td></tr><tr><td><b>v0.10.8 · Build 41</b> – 03.12.2026<br>Zustandsanzeige auf der Straße nach oben verschoben: zwischen Pfandbon und Straßenbild.</td><td></td></tr><tr><td><b>v0.10.7 · Build 40</b> – 03.12.2026<br>Auf der Straße steht jetzt dieselbe Zustandsanzeige wie im Shop (Satt, Wärme, Hund mit Werten, Ansehen, Level, Stufe, Stiftung) direkt unter dem Sammel-Knopf (der Knopf bleibt so ohne Scrollen erreichbar). Die kleinen Balken im Bild sind dafür entfallen, die Szene ist freier.</td><td></td></tr><tr><td><b>v0.10.6 · Build 39</b> – 03.12.2026<br>Energie lädt langsamer: von 0 auf 100 in 10 Minuten (hungrig 30 Minuten) statt in 2 Minuten. Damit ist nach einer Sammelrunde Pause. Ausgleich, damit Stufe 1 weiter etwa 3–4 Stunden dauert: Beutel voller Flaschen kommen häufiger (30 % statt 14 %) und enthalten 4–8 statt 3–6 Flaschen – pro Energie gibt es also mehr Flaschen. Level-Aufstiege füllen die Energie weiterhin auf.</td><td></td></tr><tr><td><b>v0.10.5 · Build 38</b> – 03.12.2026<br>Stiftungspunkte stehen jetzt oben neben dem Level-Stern (Säulen-Symbol); Antippen erklärt sie. Das Wetter oben ist dafür jetzt ein kleines Symbol (☀️ ☁️ 🌧️ ❄️ 🎉).</td><td></td></tr><tr><td><b>v0.10.4 · Build 37</b> – 03.12.2026<br>Stiftungspunkte (Prestige für den Neustart) jetzt in der Zustandsanzeige im Shop sichtbar: vorhandene Punkte, Bonus in Prozent und ab Stufe 5, wie viele Punkte ein Neustart gerade bringen würde. Antippen öffnet eine Erklärung mit dem nächsten Punkt.</td><td></td></tr><tr><td><b>v0.10.3 · Build 36</b> – 03.12.2026<br>Zustandsanzeige oben im Shop: Satt, Wärme und Hund als Balken mit Wert, dazu Ansehen (mit Ziel für die nächste Stufe), Level, Stufe und Stiftungsbonus. In der Szene zeigt ein dritter Balken den Hund; „Hunger“ heißt jetzt „Satt“, weil der Balken zeigt, wie satt du bist. Das Level-Fenster erklärt auch das Ansehen.</td><td></td></tr><tr><td><b>v0.10.2 · Build 35</b> – 03.12.2026<br>Neues Menü ☰ oben rechts (statt Lautsprecher): Musik und Geräusche getrennt schaltbar, Grafikqualität, Namen von Figur und Hund, Google Play Spiele, Hilfe, Erfolge und Album. Android-Zurück schließt das Menü. Tipp auf den Stern erklärt das Level (Erfahrung, Belohnung pro Level-Aufstieg, Unterschied zur Stufe). Hunger-Hinweis zum Hund geschlechtsneutral („die Hunde-Boni“).</td><td></td></tr><tr><td><b>v0.10.1 · Build 34</b> – 03.12.2026<br>Grafikqualität einstellbar unter Mehr → Profil: Niedrig (Standard: ohne Schatten, einfache Kantenglättung, 30 Bilder/s – für ältere Handys und den Akku), Mittel (weiche Schatten, 60 Bilder/s) und Hoch (feine Schatten, volle Auflösung). Ruckelt die Grafik dauerhaft, schlägt das Spiel einmal „Niedrig“ vor. Beim Wechsel des Reiters springt die Seite nach oben. App deutlich kleiner: Startbilder als WebP/JPEG statt PNG (Android-Grafiken 25 → 3 MB, iOS 32 → 5 MB).</td><td></td></tr><tr><td><b>v0.10.0 · Build 33</b> – 03.12.2026<br>„Unterwegs“ (Reviere, Jobs, Helfer) und „Geschäfte“ sind von der Straße in den Reiter „Arbeit“ umgezogen. Oben im Reiter wählst du zwischen Unterwegs, Schnorren (mit Straßenmusik und Becher) und Geschäfte; beim nächsten Öffnen kommt der zuletzt benutzte Bereich. Die Straße zeigt nur noch Sammeln, Tagesaufgaben und Ziele.</td><td></td></tr><tr><td><b>v0.9.9 · Build 32</b> – 03.12.2026<br>Reiter „Kunst“ heißt jetzt „Arbeit“ (mit Aktentaschen-Symbol), weil dort Schnorren, Straßenmusik und Becher liegen; auch die Erfolgsgruppe heißt so.</td><td></td></tr><tr><td><b>v0.9.8 · Build 31</b> – 02.12.2026<br>App im Vollbild: keine grauen Balken mehr oben und unten (Status- und Navigationsleiste ausgeblendet, Wischen vom Rand zeigt sie kurz). Inhalte weichen Kamera-Aussparungen aus.</td><td></td></tr><tr><td><b>v0.9.7 · Build 30</b> – 02.12.2026<br>Neues App-Symbol: Kalle mit Daumen hoch aus dem Titelbild.</td><td></td></tr><tr><td><b>v0.9.6 · Build 29</b> – 02.12.2026<br>Eigene Musik je Stufe: „Hinterhof-Blues“ (a-Moll, Gitarre und Mundharmonika), „Unterwegs“ (G-Dur, Marimba, laufender Bass, Shaker), „Abendlicht“ (D-Dur, Harfe und Flöte), „Aufbruch“ (F-Dur, Klavier, treibender Bass und Beat), „Goldene Stunde“ (Es-Dur, Streicherflächen, Harfe und Glocken). Beim Aufstieg wechselt die Musik am nächsten Taktanfang. Namen frei wählbar: neuer Bereich „Profil“ unter Mehr zum Umbenennen von Figur und Hund; der Name erscheint im Tutorial, am Graffiti und an der Stiftung. Google Play Spiele (Android): automatische Anmeldung, Bestenlisten (Vermögen, Flaschen, Ansehen) und Erfolge – aktiv, sobald die IDs aus der Play Console eingetragen sind.</td><td></td></tr><tr><td><b>v0.9.5 · Build 28</b> – 02.12.2026<br>Erste App-Version für Android und iOS (Capacitor): App-Symbol mit Kalle, Startbild, Zurück-Taste unter Android (schließt Fenster, wechselt zur Straße, legt die App sonst ab), sichere Ränder für Notch und Gestenleiste. Kalle ändert mit jeder Stufe sein Aussehen: Stufe 1 abgerissen (Strickmütze, geflickte Jacke, Pfandbeutel), Stufe 2 Sammler-Profi (grüne Mütze, Warnweste), Stufe 3 Ladenbesitzer (Schiebermütze, gestutzter Bart, grüne PFANDWERK-Schürze), Stufe 4 Unternehmer (Anzug, Krawatte, Aktenkoffer, Uhr), Stufe 5 Millionär (heller Anzug, Panamahut, Sonnenbrille, goldene Krawatte und Uhr). Kalles Augenbrauen freundlicher.</td><td></td></tr><tr><td><b>v0.9.4 · Build 27</b> – 02.12.2026<br>Jede Stufe hat einen eigenen Ort mit eigenem Himmel und Licht: Stufe 1 Hinterhof-Straße (Rollladen mit Graffiti, Getränkemarkt, Altglascontainer), Stufe 2 Bahnhofsvorplatz (Bahnhofshalle mit Uhr, die die echte Uhrzeit zeigt, Wartehäuschen, Fahrradständer), Stufe 3 eigener PFANDWERK-Laden mit Neonschrift, Stufe 4 Firmensitz (Glasbau „PFANDWERK GmbH“ und Recycling-Zentrum), Stufe 5 Villa der Kalle-Stiftung mit Säulenportal und Palmen. Alle Orte bestehen die Prüfung der Passanten-Wege. Der Hinweis „Tippe auf Flaschen“ verschwindet nach 40 gesammelten Flaschen, damit die Schilder frei sind.</td><td></td></tr><tr><td><b>v0.9.3 · Build 26</b> – 02.12.2026<br>Neue Hinweise: kleine Spiel-Pillen am unteren Rand der Szene statt großer Zettel über der Anzeige. Farbe und Symbol je nach Art (Fehler rot, Erfolg grün, Belohnung gold, Info blau). Gleiche Meldungen werden zusammengefasst (z. B. „Nicht genug Geld ×3“), höchstens zwei gleichzeitig, Antippen schließt sie.</td><td></td></tr><tr><td><b>v0.9.2 · Build 25</b> – 02.12.2026<br>Kalle, Hund und Passanten neu modelliert im Stil des Titelbilds: runde, weich schattierte 3D-Figuren mit großen Köpfen, Augen mit Glanzpunkt, Brauen, Nase und Lächeln. Kalle mit Strickmütze, Locken, Vollbart, Kapuzenpulli, brauner Jacke, fingerlosen Handschuhen, umgeschlagener Hose und Pfandbeutel; Hund mit Schlappohren, weißer Blesse und grünem Halsband mit Marke. Passanten mit eigenen Merkmalen (Mantel, Brille und Stock, Kapuze, Stirnband).</td><td></td></tr><tr><td><b>v0.9.1 · Build 24</b> – 02.12.2026<br>Echte 3D-Straße (three.js, Low-Poly) mit Licht, Schatten und Laternenlicht: Häuserzeile, PFANDWERK-Laden mit Neonschrift, Pfandautomat, Kiosk, Imbiss, Lastenrad, Transporter, fahrende Autos und 3D-Flaschen. Kalle, Hund und Passanten sind 3D-Figuren mit Lauf-Animation. Passanten laufen nur auf freien Gehweg-Spuren und kommen von außerhalb des Bildes – nicht mehr aus Hauswänden (automatisch geprüft). Ohne WebGL wird die isometrische Grafik gezeigt. Neue Musik „Abendlicht“: ruhig und harmonisch in D-Dur mit warmen Flächen, Harfen-Arpeggio, weichem Bass, Flöten-Melodie und Echo; deutlich lauter als vorher, startet spätestens beim ersten Tippen.</td><td></td></tr><tr><td><b>v0.9.0 · Build 23</b> – 02.12.2026<br>Neue isometrische 2,5D-Grafik: Straßenecke schräg von oben mit Häusern als Quadern (Licht und Schatten), Gehweg, Bordstein und Fahrbahn. Laden, Pfandautomat, Kiosk, Imbiss, Recycling-Container, Transporter und Lieferwagen stehen räumlich in der Szene. Figuren, Fahrzeuge und Gebäude haben einen gemeinsamen Maßstab (Mensch ≈ Türhöhe, Transporter etwas höher als ein Mensch) und verdecken sich richtig. Passanten laufen auf zwei Gehweg-Spuren, Pfützen bei Regen.</td><td></td></tr><tr><td><b>v0.8.3 · Build 22</b> – 02.12.2026<br>Proportionen korrigiert: Fahrzeuge und Lastenrad passen jetzt im Maßstab zu den Passanten am Gehweg (Transporter etwas größer als ein Mensch, Lastenrad hinten geparkt). Helfer Ede läuft vorne in Kalles Größe statt halb so groß.</td><td></td></tr><tr><td><b>v0.8.2 · Build 21</b> – 02.12.2026<br>Eigene Musik „Feierabend-Swing“: mehrstimmig und live erzeugt – E-Piano-Akkorde (4 Stimmen), laufender Kontrabass, Mundharmonika-Melodie in zwei Teilen und Besen-Schlagzeug im Swing. Das Arrangement wächst mit: ab Stufe 2 Melodie und mehr Akkorde, ab Stufe 3 zweite Melodiestimme und voller Bass-Drum. Bei Regen klingt die Musik gedämpfter. Lautsprecher-Knopf schaltet um: Musik + Geräusche → nur Geräusche → aus.</td><td></td></tr><tr><td><b>v0.8.1 · Build 20</b> – 02.12.2026<br>Neues Design für Passanten und Fahrzeuge: Passanten als echte Figuren (Frau mit Handtasche, Opa mit Stock und Hut, Mann mit Handy oder Joggerin) – bei Regen mit Schirm. Sammler-Team in Warnweste mit Mütze und Jutebeutel. Einkaufswagen mit Getränkekiste, Fahrradanhänger mit Plane und Speichenrädern. Neu sichtbar: Lastenrad neben Kalle, geparkter alter Transporter bzw. Lieferwagen der Flotte; Getränke-Lieferwagen mit drehenden Rädern.</td><td></td></tr><tr><td><b>v0.8.0 · Build 19</b> – 02.12.2026<br>Feinschliff nach Bewertung: Pfand mit einem Tipp abgeben (großer Knopf oder Automat in der Szene antippen), danach wird der Knopf zu „Bon einlösen“. Schlanke Kopfzeile: Level-Stern, Ressourcen und ein schmaler Pfandbon (Flaschen, Tasche, Bon). Hunger und Wärme jetzt in der Szene: kleine Anzeigen oben rechts, Kalle zittert bei Kälte und denkt bei Hunger an Brot. Ab Stufe 3 sieht man die Geschäfte auf der Straße (Kiosk, Imbiss, Recycling-Container, Lieferwagen, Sammler in grünen Westen). Neues Tutorial mit Kalle (5 Schritte, in der Hilfe neu startbar). Ton: Flaschenklirren, Automat, Münzen, Level und Erfolge (Lautsprecher-Knopf oben).</td><td></td></tr><tr><td><b>v0.7.1 · Build 18</b> – 02.12.2026<br>Balance auf 3–5 Std. aktive Spielzeit pro Stufe: Ziel Stufe 2 jetzt 1.100 € (vorher 500 €), Ziel Stufe 3 jetzt 1.200 € (vorher 2.500 €). Kumpel Ede sammelt 400 statt 60 Flaschen/Std., mit Lastenrad 1.000 statt 150 (jetzt 600 € statt 900 €). WG-Zimmer 800 € (vorher 1.500 €), Fahrradanhänger 600 € (vorher 900 €).</td><td></td></tr><tr><td><b>v0.7.0 · Build 17</b> – 02.12.2026<br>Stufen 3–5: Kleinunternehmer (Ziel 25.000 € / 100 Ansehen), Unternehmer (1 Mio. € / 150 Ansehen), Millionär. Neu: Geschäfte, die automatisch und offline verdienen (Sammler-Team, Kiosk, Imbiss, Getränkehandel, Recyclinghof +25 % Pfandwert, Mietwohnungen, Pfandautomaten-Kette) mit Kauf ×1/×10/Max und Ertrag ×2 ab 10/25/50/100 Stück; Lastenrad, Transporter, Lieferwagen-Flotte; Innenstadt-Tour; Maßanzug, Designer-Outfit; Einzimmerwohnung, Loft, Villa; Aktienmarkt; Stiftung als Neustart mit +10 % Einnahmen je Punkt.</td><td></td></tr><tr><td><b>v0.6.1 · Build 16</b> – 02.12.2026<br>Die Bereichs-Knöpfe in Shop und Mehr stehen jetzt in einem Raster über zwei Zeilen – alle sind sichtbar, kein seitliches Scrollen mehr.</td><td></td></tr><tr><td><b>v0.6.0 · Build 15</b> – 02.12.2026<br>Neu: 18 Erfolge mit Kronkorken-Belohnung (Mehr → Erfolge), darunter Bon-Erfolge für einen eingelösten Bon ab 5 €, 25 €, 100 €, 500 € und 1.000 €. Am Automaten zeigt eine Karte den nächsten Bon-Erfolg und wie viel noch fehlt.</td><td></td></tr><tr><td><b>v0.5.2 · Build 14</b> – 02.12.2026<br>Weniger Flaschen: höchstens 4 gleichzeitig auf der Straße, neue erscheinen nur noch alle 2,5 Sek. (vorher 8 und 1,2 Sek.). Ausgleich: Ab und zu liegt ein Jutebeutel mit 3–6 Flaschen herum.</td><td></td></tr><tr><td><b>v0.5.1 · Build 13</b> – 02.12.2026<br>Mehr Leben auf der Straße: Kalle atmet, blinzelt, winkt und hüpft beim Einsammeln; Flaschen fallen ins Bild und fliegen in die Tüte; Hund wedelt mit dem Schwanz; Passanten laufen vorbei; Laub fällt; Laterne, Leuchtschrift und Pfandautomat flackern und leuchten; Wolken ziehen, Sterne funkeln, Regen fällt sichtbar. Kalle sagt ab und zu etwas (z. B. wenn die Tüte voll ist). Die Szene wird nicht mehr bei jedem Euro neu aufgebaut, Animationen laufen dadurch flüssig durch.</td><td></td></tr><tr><td><b>v0.5.0 · Build 12</b> – 02.12.2026<br>Startbildschirm mit dem Kalle-Bild und „Spielen“. Neue, selbst gezeichnete Straßenszene im Abendlicht: Graffiti-Wand, Laterne, Laden mit Leuchtschrift, Kopfsteinpflaster, Pfandautomat mit grünem Leuchten. Kalle (Mütze, Bart, Hoodie) zeigt wieder gekaufte Jacke, Rucksack, Einkaufswagen, Anhänger und Gitarre; der Hund erscheint erst, wenn er dir zugelaufen ist.</td><td></td></tr><tr><td><b>v0.4.1 · Build 11</b> – 02.12.2026<br>Neue Pfandflaschen: PET-Flaschen mit Etikett und Glanz, Getränkedosen, grüne Glas-Mehrwegflaschen, braune Bügelverschlussflaschen und goldene Sammelflaschen mit Funkeln. Flaschen stehen oder liegen schräg und werfen Schatten.</td><td></td></tr><tr><td><b>v0.4.0 · Build 10</b> – 02.12.2026<br>Look an das Zielbild angepasst: Straßenszene aus dem Zielbild, Spielschrift Lilita One, Logo mit Banner, Ressourcen-Kapseln mit Plus-Knöpfen, Pfandbon als Papierzettel mit Strichcode und Textmarker, Fortschrittskarten mit Icons, glänzende Knöpfe, Tabs als farbige Kacheln. Großer Knopf wechselt zwischen „Flaschen sammeln“ und „Pfand abgeben“.</td><td></td></tr><tr><td><b>v0.3.0 · Build 9</b> – 02.12.2026<br>Nach der Stilvorlage: neue Kopfzeile mit Energie (inkl. Ladezeit), Geld und Kronkorken; Pfandbon zeigt Flaschen und Pfandsumme der Tasche; Level/XP, Aufstieg und Ansehen als Fortschrittskarten. Neu: Hund als Begleiter (mehr Flaschen, +5 Ansehen, mehr Sammelflaschen; Hundefutter im Shop), 3 Tagesaufgaben pro Tag, Karte „Nächstes Upgrade“, Level-Aufstieg füllt Energie und gibt Kronkorken, Kronkorken beenden Ausflüge und Schnorren sofort, Pfandautomat in der Straßenszene (antippbar), Hinweis-Punkt am Automat-Tab bei voller Tasche.</td><td></td></tr><tr><td><b>v0.2.0 · Build 8</b> – 02.12.2026<br>Neues Design „Feierabend“: Abendstraße mit Laterne und Silhouetten, Geld/Flaschen/Ansehen auf einem Pfandbon, Koralle als Akzent, Zahlen in Monospace. 5 statt 6 Tabs – „Unterwegs“ ist jetzt eine Karte auf der Straße. Großer Knopf „Zum Pfandautomaten“. Warnhinweis, wenn Sättigung oder Wärme niedrig sind.</td><td></td></tr><tr><td><b>v0.1.6 · Build 7</b> – 02.12.2026<br>Schnorren neu: Dauer wählbar (5, 15, 30, 60 Min.) wie bei den Ausflügen, der Betrag wird erst am Ende angezeigt. 5 Min. bringen ca. 2 € (mehr mit Ansehen, gutem Wetter), kurze Runden pro Minute am meisten. Läuft auch offline weiter.</td><td></td></tr><tr><td><b>v0.1.5 · Build 6</b> – 02.12.2026<br>Fix: Beim Schnorren war der Betrag erst nach erneutem Tippen sichtbar – die Meldung lag unten verdeckt. Hinweise erscheinen jetzt oben unter der Anzeige, und das Ergebnis steht zusätzlich direkt unter dem Schnorren-Knopf.</td><td></td></tr><tr><td><b>v0.1.4 · Build 5</b> – 02.12.2026<br>Straßenmusik ausbalanciert: Auftritt kostet 12 Energie, Instrumente ×1,1 / ×1,3 / ×1,8, Ansehen wirkt halb so stark, Musik-Fertigkeit +10 % pro Stufe – Musik lohnt sich, ohne das Sammeln zu ersetzen. Ziel Stufe 2 auf 2.500 € gesenkt. Neu: erster Helfer „Kumpel Ede“ (250 €, 60 Flaschen/Std.) und Ausbau mit Lastenrad (900 €, 150 Flaschen/Std.) – sammelt auch offline.</td><td></td></tr><tr><td><b>v0.1.3 · Build 4</b> – 02.12.2026<br>Fahrradanhänger fasst 350 Flaschen (Festival passt). Energie lädt schneller (1 Punkt pro 1,2 s): Stufe 1 dauert aktiv etwa 75 statt 130 Min. Ansehen aus Fundstücken und Becher-Link ist auf 10 begrenzt. Schnorren-Wartezeit zählt sichtbar herunter.</td><td></td></tr><tr><td><b>v0.1.2 · Build 3</b> – 02.12.2026<br>Jobs folgen derselben Kurve wie Ausflüge: Flyer 10 Min. = 8,00 €, Umzugshelfer 30 Min. = 22,72 €, Messe-Aushilfe 60 Min. = 43,89 € – kurze Jobs zahlen pro Minute am besten.</td><td></td></tr><tr><td><b>v0.1.1 · Build 2</b> – 02.12.2026<br>Ausflüge belohnen häufiges Spielen: 5 Min. = 30 Flaschen, 15 Min. = 85, 30 Min. = 165, 60 Min. = 318 – kurze Ausflüge bringen pro Minute am meisten. Stadion braucht jetzt den Fahrradanhänger.</td><td></td></tr><tr><td><b>v0.1.0 · Build 1</b> – 02.12.2026<br>Erster spielbarer Prototyp: Stufe 1–2, Straße, Pfandautomat mit Kombo, Straßenmusik-Rhythmusspiel, Schnorren, Shop (Essen, Kleidung, Transport, Wohnen, Instrumente, Lernen), Reviere & Jobs, Sammelalbum, Wetter, Zufallsereignisse, Becher, Offline-Ertrag, Becher-Link-Simulation, Dev-Panel.</td><td></td></tr></table></div>`;
+    <div class="card"><button class="btn ghost" data-a="tutRestart" style="width:100%">Tutorial neu starten</button></div><div class="card"><h3>Changelog</h3><table><tr><td><b>v0.12.0 · Build 49</b> – 04.12.2026<br>Energie lädt langsamer: von 0 auf 100 in 20 Minuten (hungrig 60 Minuten). Ausgleich, damit Stufe 1 und 2 bei 3–5 Std. bleiben: Beutel voller Flaschen kommen häufiger (42 % statt 30 %) und enthalten 6–12 statt 4–8 Flaschen. Krank werden: 10 Minuten Hunger oder Kälte machen die Figur krank (Energie halb so schnell, 30 % weniger Einnahmen, keine Jobs), 10 Minuten Hunger den Hund (keine Hunde-Boni). Heilung mit Erkältungsmedizin (5 €), Tierarzt (8 €), Gratis-Medizin per Video oder 30 Minuten gut versorgt. Gedankenblase warnt vorher, rote Anzeige „krank“ in der Zustandsanzeige. Werbung: Banner über den Reitern, Video zum Verdoppeln nach Schnorren, Auftritt, Revier, Job und beim Offline-Ertrag (in der App über Google AdMob, zunächst Testanzeigen; im Browser Platzhalter). Benachrichtigungen in der App: zurück vom Schnorren/Revier, Job erledigt, Tasche voll, Hunger, Kälte, Hund hungrig, Energie voll – abschaltbar im Menü. Fehler behoben: Lag die App im Hintergrund, lief die Spielzeit nicht weiter – jetzt wird die Zeit beim Zurückkommen nachgeholt (mit „Willkommen zurück“).</td><td></td></tr><tr><td><b>v0.11.0 · Build 48</b> – 04.12.2026<br>Stufenziel zählt jetzt das in der Stufe <b>verdiente</b> Geld statt Bargeld – Einkäufe bremsen den Aufstieg nicht mehr (Zielwerte neu durchgerechnet: Stufe 2 bei 1.400 €, Stufe 3 bei 2.500 €, Stufe 4 bei 220.000 €, Stufe 5 bei 12 Mio. € – jeweils in der Stufe verdient; rechnerisch je 3–5 Std.). Anzeige „💶 Verdient“ in der Zustandsanzeige. Konkurrenz im Revier ist sichtbar: Sammler mit Einkaufswagen in der Szene, rote Anzeige mit Restzeit (90 Sek.). Antippen erklärt es und bietet Reaktionen: Hund bellt ihn weg (wenn satt), Revier teilen (+2 Ansehen) oder abwarten.</td><td></td></tr><tr><td><b>v0.10.14 · Build 47</b> – 03.12.2026<br>Hilfe „Die Statistik erklärt“: Darstellung repariert – Begriff und Erklärung stehen jetzt untereinander statt in einer zu breiten Tabelle, die über den Rand lief.</td><td></td></tr><tr><td><b>v0.10.13 · Build 46</b> – 03.12.2026<br>Hilfe erklärt jetzt jede Zeile der Statistik (Spielzeit, Verdient gesamt, Ertrag pro Std., Flaschen, Auftritte, Stufen-Zeiten, Stiftungspunkte, Spielstand-Knöpfe). Die Statistik verlinkt dorthin.</td><td></td></tr><tr><td><b>v0.10.12 · Build 45</b> – 03.12.2026<br>Bereich „Dev & Balance“ unter Mehr heißt jetzt „Statistik“ (Spielzeit, Verdienst, Flaschen, Stufen-Zeiten, Spielstand).</td><td></td></tr><tr><td><b>v0.10.11 · Build 44</b> – 03.12.2026<br>Zeitraffer und Cheats aus „Mehr → Dev & Balance“ ins Menü ☰ unter „Mehr“ verschoben. „Werte auffüllen“ füttert jetzt auch den Hund.</td><td></td></tr><tr><td><b>v0.10.10 · Build 43</b> – 03.12.2026<br>Hunger-, Kälte- und Hunde-Warnung erscheinen jetzt als Gedankenblase neben der Figur („Hab Hunger …“, „Mir ist kalt …“, „Fiete hat Hunger“); Antippen öffnet den Shop. Die große Warnkarte unter dem Bild entfällt, dadurch rückt „Flaschen sammeln“ wieder nach oben.</td><td></td></tr><tr><td><b>v0.10.9 · Build 42</b> – 03.12.2026<br>Level aus der Zustandsanzeige entfernt – es steht schon oben im Stern.</td><td></td></tr><tr><td><b>v0.10.8 · Build 41</b> – 03.12.2026<br>Zustandsanzeige auf der Straße nach oben verschoben: zwischen Pfandbon und Straßenbild.</td><td></td></tr><tr><td><b>v0.10.7 · Build 40</b> – 03.12.2026<br>Auf der Straße steht jetzt dieselbe Zustandsanzeige wie im Shop (Satt, Wärme, Hund mit Werten, Ansehen, Level, Stufe, Stiftung) direkt unter dem Sammel-Knopf (der Knopf bleibt so ohne Scrollen erreichbar). Die kleinen Balken im Bild sind dafür entfallen, die Szene ist freier.</td><td></td></tr><tr><td><b>v0.10.6 · Build 39</b> – 03.12.2026<br>Energie lädt langsamer: von 0 auf 100 in 10 Minuten (hungrig 30 Minuten) statt in 2 Minuten. Damit ist nach einer Sammelrunde Pause. Ausgleich, damit Stufe 1 weiter etwa 3–4 Stunden dauert: Beutel voller Flaschen kommen häufiger (30 % statt 14 %) und enthalten 4–8 statt 3–6 Flaschen – pro Energie gibt es also mehr Flaschen. Level-Aufstiege füllen die Energie weiterhin auf.</td><td></td></tr><tr><td><b>v0.10.5 · Build 38</b> – 03.12.2026<br>Stiftungspunkte stehen jetzt oben neben dem Level-Stern (Säulen-Symbol); Antippen erklärt sie. Das Wetter oben ist dafür jetzt ein kleines Symbol (☀️ ☁️ 🌧️ ❄️ 🎉).</td><td></td></tr><tr><td><b>v0.10.4 · Build 37</b> – 03.12.2026<br>Stiftungspunkte (Prestige für den Neustart) jetzt in der Zustandsanzeige im Shop sichtbar: vorhandene Punkte, Bonus in Prozent und ab Stufe 5, wie viele Punkte ein Neustart gerade bringen würde. Antippen öffnet eine Erklärung mit dem nächsten Punkt.</td><td></td></tr><tr><td><b>v0.10.3 · Build 36</b> – 03.12.2026<br>Zustandsanzeige oben im Shop: Satt, Wärme und Hund als Balken mit Wert, dazu Ansehen (mit Ziel für die nächste Stufe), Level, Stufe und Stiftungsbonus. In der Szene zeigt ein dritter Balken den Hund; „Hunger“ heißt jetzt „Satt“, weil der Balken zeigt, wie satt du bist. Das Level-Fenster erklärt auch das Ansehen.</td><td></td></tr><tr><td><b>v0.10.2 · Build 35</b> – 03.12.2026<br>Neues Menü ☰ oben rechts (statt Lautsprecher): Musik und Geräusche getrennt schaltbar, Grafikqualität, Namen von Figur und Hund, Google Play Spiele, Hilfe, Erfolge und Album. Android-Zurück schließt das Menü. Tipp auf den Stern erklärt das Level (Erfahrung, Belohnung pro Level-Aufstieg, Unterschied zur Stufe). Hunger-Hinweis zum Hund geschlechtsneutral („die Hunde-Boni“).</td><td></td></tr><tr><td><b>v0.10.1 · Build 34</b> – 03.12.2026<br>Grafikqualität einstellbar unter Mehr → Profil: Niedrig (Standard: ohne Schatten, einfache Kantenglättung, 30 Bilder/s – für ältere Handys und den Akku), Mittel (weiche Schatten, 60 Bilder/s) und Hoch (feine Schatten, volle Auflösung). Ruckelt die Grafik dauerhaft, schlägt das Spiel einmal „Niedrig“ vor. Beim Wechsel des Reiters springt die Seite nach oben. App deutlich kleiner: Startbilder als WebP/JPEG statt PNG (Android-Grafiken 25 → 3 MB, iOS 32 → 5 MB).</td><td></td></tr><tr><td><b>v0.10.0 · Build 33</b> – 03.12.2026<br>„Unterwegs“ (Reviere, Jobs, Helfer) und „Geschäfte“ sind von der Straße in den Reiter „Arbeit“ umgezogen. Oben im Reiter wählst du zwischen Unterwegs, Schnorren (mit Straßenmusik und Becher) und Geschäfte; beim nächsten Öffnen kommt der zuletzt benutzte Bereich. Die Straße zeigt nur noch Sammeln, Tagesaufgaben und Ziele.</td><td></td></tr><tr><td><b>v0.9.9 · Build 32</b> – 03.12.2026<br>Reiter „Kunst“ heißt jetzt „Arbeit“ (mit Aktentaschen-Symbol), weil dort Schnorren, Straßenmusik und Becher liegen; auch die Erfolgsgruppe heißt so.</td><td></td></tr><tr><td><b>v0.9.8 · Build 31</b> – 02.12.2026<br>App im Vollbild: keine grauen Balken mehr oben und unten (Status- und Navigationsleiste ausgeblendet, Wischen vom Rand zeigt sie kurz). Inhalte weichen Kamera-Aussparungen aus.</td><td></td></tr><tr><td><b>v0.9.7 · Build 30</b> – 02.12.2026<br>Neues App-Symbol: Kalle mit Daumen hoch aus dem Titelbild.</td><td></td></tr><tr><td><b>v0.9.6 · Build 29</b> – 02.12.2026<br>Eigene Musik je Stufe: „Hinterhof-Blues“ (a-Moll, Gitarre und Mundharmonika), „Unterwegs“ (G-Dur, Marimba, laufender Bass, Shaker), „Abendlicht“ (D-Dur, Harfe und Flöte), „Aufbruch“ (F-Dur, Klavier, treibender Bass und Beat), „Goldene Stunde“ (Es-Dur, Streicherflächen, Harfe und Glocken). Beim Aufstieg wechselt die Musik am nächsten Taktanfang. Namen frei wählbar: neuer Bereich „Profil“ unter Mehr zum Umbenennen von Figur und Hund; der Name erscheint im Tutorial, am Graffiti und an der Stiftung. Google Play Spiele (Android): automatische Anmeldung, Bestenlisten (Vermögen, Flaschen, Ansehen) und Erfolge – aktiv, sobald die IDs aus der Play Console eingetragen sind.</td><td></td></tr><tr><td><b>v0.9.5 · Build 28</b> – 02.12.2026<br>Erste App-Version für Android und iOS (Capacitor): App-Symbol mit Kalle, Startbild, Zurück-Taste unter Android (schließt Fenster, wechselt zur Straße, legt die App sonst ab), sichere Ränder für Notch und Gestenleiste. Kalle ändert mit jeder Stufe sein Aussehen: Stufe 1 abgerissen (Strickmütze, geflickte Jacke, Pfandbeutel), Stufe 2 Sammler-Profi (grüne Mütze, Warnweste), Stufe 3 Ladenbesitzer (Schiebermütze, gestutzter Bart, grüne PFANDWERK-Schürze), Stufe 4 Unternehmer (Anzug, Krawatte, Aktenkoffer, Uhr), Stufe 5 Millionär (heller Anzug, Panamahut, Sonnenbrille, goldene Krawatte und Uhr). Kalles Augenbrauen freundlicher.</td><td></td></tr><tr><td><b>v0.9.4 · Build 27</b> – 02.12.2026<br>Jede Stufe hat einen eigenen Ort mit eigenem Himmel und Licht: Stufe 1 Hinterhof-Straße (Rollladen mit Graffiti, Getränkemarkt, Altglascontainer), Stufe 2 Bahnhofsvorplatz (Bahnhofshalle mit Uhr, die die echte Uhrzeit zeigt, Wartehäuschen, Fahrradständer), Stufe 3 eigener PFANDWERK-Laden mit Neonschrift, Stufe 4 Firmensitz (Glasbau „PFANDWERK GmbH“ und Recycling-Zentrum), Stufe 5 Villa der Kalle-Stiftung mit Säulenportal und Palmen. Alle Orte bestehen die Prüfung der Passanten-Wege. Der Hinweis „Tippe auf Flaschen“ verschwindet nach 40 gesammelten Flaschen, damit die Schilder frei sind.</td><td></td></tr><tr><td><b>v0.9.3 · Build 26</b> – 02.12.2026<br>Neue Hinweise: kleine Spiel-Pillen am unteren Rand der Szene statt großer Zettel über der Anzeige. Farbe und Symbol je nach Art (Fehler rot, Erfolg grün, Belohnung gold, Info blau). Gleiche Meldungen werden zusammengefasst (z. B. „Nicht genug Geld ×3“), höchstens zwei gleichzeitig, Antippen schließt sie.</td><td></td></tr><tr><td><b>v0.9.2 · Build 25</b> – 02.12.2026<br>Kalle, Hund und Passanten neu modelliert im Stil des Titelbilds: runde, weich schattierte 3D-Figuren mit großen Köpfen, Augen mit Glanzpunkt, Brauen, Nase und Lächeln. Kalle mit Strickmütze, Locken, Vollbart, Kapuzenpulli, brauner Jacke, fingerlosen Handschuhen, umgeschlagener Hose und Pfandbeutel; Hund mit Schlappohren, weißer Blesse und grünem Halsband mit Marke. Passanten mit eigenen Merkmalen (Mantel, Brille und Stock, Kapuze, Stirnband).</td><td></td></tr><tr><td><b>v0.9.1 · Build 24</b> – 02.12.2026<br>Echte 3D-Straße (three.js, Low-Poly) mit Licht, Schatten und Laternenlicht: Häuserzeile, PFANDWERK-Laden mit Neonschrift, Pfandautomat, Kiosk, Imbiss, Lastenrad, Transporter, fahrende Autos und 3D-Flaschen. Kalle, Hund und Passanten sind 3D-Figuren mit Lauf-Animation. Passanten laufen nur auf freien Gehweg-Spuren und kommen von außerhalb des Bildes – nicht mehr aus Hauswänden (automatisch geprüft). Ohne WebGL wird die isometrische Grafik gezeigt. Neue Musik „Abendlicht“: ruhig und harmonisch in D-Dur mit warmen Flächen, Harfen-Arpeggio, weichem Bass, Flöten-Melodie und Echo; deutlich lauter als vorher, startet spätestens beim ersten Tippen.</td><td></td></tr><tr><td><b>v0.9.0 · Build 23</b> – 02.12.2026<br>Neue isometrische 2,5D-Grafik: Straßenecke schräg von oben mit Häusern als Quadern (Licht und Schatten), Gehweg, Bordstein und Fahrbahn. Laden, Pfandautomat, Kiosk, Imbiss, Recycling-Container, Transporter und Lieferwagen stehen räumlich in der Szene. Figuren, Fahrzeuge und Gebäude haben einen gemeinsamen Maßstab (Mensch ≈ Türhöhe, Transporter etwas höher als ein Mensch) und verdecken sich richtig. Passanten laufen auf zwei Gehweg-Spuren, Pfützen bei Regen.</td><td></td></tr><tr><td><b>v0.8.3 · Build 22</b> – 02.12.2026<br>Proportionen korrigiert: Fahrzeuge und Lastenrad passen jetzt im Maßstab zu den Passanten am Gehweg (Transporter etwas größer als ein Mensch, Lastenrad hinten geparkt). Helfer Ede läuft vorne in Kalles Größe statt halb so groß.</td><td></td></tr><tr><td><b>v0.8.2 · Build 21</b> – 02.12.2026<br>Eigene Musik „Feierabend-Swing“: mehrstimmig und live erzeugt – E-Piano-Akkorde (4 Stimmen), laufender Kontrabass, Mundharmonika-Melodie in zwei Teilen und Besen-Schlagzeug im Swing. Das Arrangement wächst mit: ab Stufe 2 Melodie und mehr Akkorde, ab Stufe 3 zweite Melodiestimme und voller Bass-Drum. Bei Regen klingt die Musik gedämpfter. Lautsprecher-Knopf schaltet um: Musik + Geräusche → nur Geräusche → aus.</td><td></td></tr><tr><td><b>v0.8.1 · Build 20</b> – 02.12.2026<br>Neues Design für Passanten und Fahrzeuge: Passanten als echte Figuren (Frau mit Handtasche, Opa mit Stock und Hut, Mann mit Handy oder Joggerin) – bei Regen mit Schirm. Sammler-Team in Warnweste mit Mütze und Jutebeutel. Einkaufswagen mit Getränkekiste, Fahrradanhänger mit Plane und Speichenrädern. Neu sichtbar: Lastenrad neben Kalle, geparkter alter Transporter bzw. Lieferwagen der Flotte; Getränke-Lieferwagen mit drehenden Rädern.</td><td></td></tr><tr><td><b>v0.8.0 · Build 19</b> – 02.12.2026<br>Feinschliff nach Bewertung: Pfand mit einem Tipp abgeben (großer Knopf oder Automat in der Szene antippen), danach wird der Knopf zu „Bon einlösen“. Schlanke Kopfzeile: Level-Stern, Ressourcen und ein schmaler Pfandbon (Flaschen, Tasche, Bon). Hunger und Wärme jetzt in der Szene: kleine Anzeigen oben rechts, Kalle zittert bei Kälte und denkt bei Hunger an Brot. Ab Stufe 3 sieht man die Geschäfte auf der Straße (Kiosk, Imbiss, Recycling-Container, Lieferwagen, Sammler in grünen Westen). Neues Tutorial mit Kalle (5 Schritte, in der Hilfe neu startbar). Ton: Flaschenklirren, Automat, Münzen, Level und Erfolge (Lautsprecher-Knopf oben).</td><td></td></tr><tr><td><b>v0.7.1 · Build 18</b> – 02.12.2026<br>Balance auf 3–5 Std. aktive Spielzeit pro Stufe: Ziel Stufe 2 jetzt 1.100 € (vorher 500 €), Ziel Stufe 3 jetzt 1.200 € (vorher 2.500 €). Kumpel Ede sammelt 400 statt 60 Flaschen/Std., mit Lastenrad 1.000 statt 150 (jetzt 600 € statt 900 €). WG-Zimmer 800 € (vorher 1.500 €), Fahrradanhänger 600 € (vorher 900 €).</td><td></td></tr><tr><td><b>v0.7.0 · Build 17</b> – 02.12.2026<br>Stufen 3–5: Kleinunternehmer (Ziel 25.000 € / 100 Ansehen), Unternehmer (1 Mio. € / 150 Ansehen), Millionär. Neu: Geschäfte, die automatisch und offline verdienen (Sammler-Team, Kiosk, Imbiss, Getränkehandel, Recyclinghof +25 % Pfandwert, Mietwohnungen, Pfandautomaten-Kette) mit Kauf ×1/×10/Max und Ertrag ×2 ab 10/25/50/100 Stück; Lastenrad, Transporter, Lieferwagen-Flotte; Innenstadt-Tour; Maßanzug, Designer-Outfit; Einzimmerwohnung, Loft, Villa; Aktienmarkt; Stiftung als Neustart mit +10 % Einnahmen je Punkt.</td><td></td></tr><tr><td><b>v0.6.1 · Build 16</b> – 02.12.2026<br>Die Bereichs-Knöpfe in Shop und Mehr stehen jetzt in einem Raster über zwei Zeilen – alle sind sichtbar, kein seitliches Scrollen mehr.</td><td></td></tr><tr><td><b>v0.6.0 · Build 15</b> – 02.12.2026<br>Neu: 18 Erfolge mit Kronkorken-Belohnung (Mehr → Erfolge), darunter Bon-Erfolge für einen eingelösten Bon ab 5 €, 25 €, 100 €, 500 € und 1.000 €. Am Automaten zeigt eine Karte den nächsten Bon-Erfolg und wie viel noch fehlt.</td><td></td></tr><tr><td><b>v0.5.2 · Build 14</b> – 02.12.2026<br>Weniger Flaschen: höchstens 4 gleichzeitig auf der Straße, neue erscheinen nur noch alle 2,5 Sek. (vorher 8 und 1,2 Sek.). Ausgleich: Ab und zu liegt ein Jutebeutel mit 3–6 Flaschen herum.</td><td></td></tr><tr><td><b>v0.5.1 · Build 13</b> – 02.12.2026<br>Mehr Leben auf der Straße: Kalle atmet, blinzelt, winkt und hüpft beim Einsammeln; Flaschen fallen ins Bild und fliegen in die Tüte; Hund wedelt mit dem Schwanz; Passanten laufen vorbei; Laub fällt; Laterne, Leuchtschrift und Pfandautomat flackern und leuchten; Wolken ziehen, Sterne funkeln, Regen fällt sichtbar. Kalle sagt ab und zu etwas (z. B. wenn die Tüte voll ist). Die Szene wird nicht mehr bei jedem Euro neu aufgebaut, Animationen laufen dadurch flüssig durch.</td><td></td></tr><tr><td><b>v0.5.0 · Build 12</b> – 02.12.2026<br>Startbildschirm mit dem Kalle-Bild und „Spielen“. Neue, selbst gezeichnete Straßenszene im Abendlicht: Graffiti-Wand, Laterne, Laden mit Leuchtschrift, Kopfsteinpflaster, Pfandautomat mit grünem Leuchten. Kalle (Mütze, Bart, Hoodie) zeigt wieder gekaufte Jacke, Rucksack, Einkaufswagen, Anhänger und Gitarre; der Hund erscheint erst, wenn er dir zugelaufen ist.</td><td></td></tr><tr><td><b>v0.4.1 · Build 11</b> – 02.12.2026<br>Neue Pfandflaschen: PET-Flaschen mit Etikett und Glanz, Getränkedosen, grüne Glas-Mehrwegflaschen, braune Bügelverschlussflaschen und goldene Sammelflaschen mit Funkeln. Flaschen stehen oder liegen schräg und werfen Schatten.</td><td></td></tr><tr><td><b>v0.4.0 · Build 10</b> – 02.12.2026<br>Look an das Zielbild angepasst: Straßenszene aus dem Zielbild, Spielschrift Lilita One, Logo mit Banner, Ressourcen-Kapseln mit Plus-Knöpfen, Pfandbon als Papierzettel mit Strichcode und Textmarker, Fortschrittskarten mit Icons, glänzende Knöpfe, Tabs als farbige Kacheln. Großer Knopf wechselt zwischen „Flaschen sammeln“ und „Pfand abgeben“.</td><td></td></tr><tr><td><b>v0.3.0 · Build 9</b> – 02.12.2026<br>Nach der Stilvorlage: neue Kopfzeile mit Energie (inkl. Ladezeit), Geld und Kronkorken; Pfandbon zeigt Flaschen und Pfandsumme der Tasche; Level/XP, Aufstieg und Ansehen als Fortschrittskarten. Neu: Hund als Begleiter (mehr Flaschen, +5 Ansehen, mehr Sammelflaschen; Hundefutter im Shop), 3 Tagesaufgaben pro Tag, Karte „Nächstes Upgrade“, Level-Aufstieg füllt Energie und gibt Kronkorken, Kronkorken beenden Ausflüge und Schnorren sofort, Pfandautomat in der Straßenszene (antippbar), Hinweis-Punkt am Automat-Tab bei voller Tasche.</td><td></td></tr><tr><td><b>v0.2.0 · Build 8</b> – 02.12.2026<br>Neues Design „Feierabend“: Abendstraße mit Laterne und Silhouetten, Geld/Flaschen/Ansehen auf einem Pfandbon, Koralle als Akzent, Zahlen in Monospace. 5 statt 6 Tabs – „Unterwegs“ ist jetzt eine Karte auf der Straße. Großer Knopf „Zum Pfandautomaten“. Warnhinweis, wenn Sättigung oder Wärme niedrig sind.</td><td></td></tr><tr><td><b>v0.1.6 · Build 7</b> – 02.12.2026<br>Schnorren neu: Dauer wählbar (5, 15, 30, 60 Min.) wie bei den Ausflügen, der Betrag wird erst am Ende angezeigt. 5 Min. bringen ca. 2 € (mehr mit Ansehen, gutem Wetter), kurze Runden pro Minute am meisten. Läuft auch offline weiter.</td><td></td></tr><tr><td><b>v0.1.5 · Build 6</b> – 02.12.2026<br>Fix: Beim Schnorren war der Betrag erst nach erneutem Tippen sichtbar – die Meldung lag unten verdeckt. Hinweise erscheinen jetzt oben unter der Anzeige, und das Ergebnis steht zusätzlich direkt unter dem Schnorren-Knopf.</td><td></td></tr><tr><td><b>v0.1.4 · Build 5</b> – 02.12.2026<br>Straßenmusik ausbalanciert: Auftritt kostet 12 Energie, Instrumente ×1,1 / ×1,3 / ×1,8, Ansehen wirkt halb so stark, Musik-Fertigkeit +10 % pro Stufe – Musik lohnt sich, ohne das Sammeln zu ersetzen. Ziel Stufe 2 auf 2.500 € gesenkt. Neu: erster Helfer „Kumpel Ede“ (250 €, 60 Flaschen/Std.) und Ausbau mit Lastenrad (900 €, 150 Flaschen/Std.) – sammelt auch offline.</td><td></td></tr><tr><td><b>v0.1.3 · Build 4</b> – 02.12.2026<br>Fahrradanhänger fasst 350 Flaschen (Festival passt). Energie lädt schneller (1 Punkt pro 1,2 s): Stufe 1 dauert aktiv etwa 75 statt 130 Min. Ansehen aus Fundstücken und Becher-Link ist auf 10 begrenzt. Schnorren-Wartezeit zählt sichtbar herunter.</td><td></td></tr><tr><td><b>v0.1.2 · Build 3</b> – 02.12.2026<br>Jobs folgen derselben Kurve wie Ausflüge: Flyer 10 Min. = 8,00 €, Umzugshelfer 30 Min. = 22,72 €, Messe-Aushilfe 60 Min. = 43,89 € – kurze Jobs zahlen pro Minute am besten.</td><td></td></tr><tr><td><b>v0.1.1 · Build 2</b> – 02.12.2026<br>Ausflüge belohnen häufiges Spielen: 5 Min. = 30 Flaschen, 15 Min. = 85, 30 Min. = 165, 60 Min. = 318 – kurze Ausflüge bringen pro Minute am meisten. Stadion braucht jetzt den Fahrradanhänger.</td><td></td></tr><tr><td><b>v0.1.0 · Build 1</b> – 02.12.2026<br>Erster spielbarer Prototyp: Stufe 1–2, Straße, Pfandautomat mit Kombo, Straßenmusik-Rhythmusspiel, Schnorren, Shop (Essen, Kleidung, Transport, Wohnen, Instrumente, Lernen), Reviere & Jobs, Sammelalbum, Wetter, Zufallsereignisse, Becher, Offline-Ertrag, Becher-Link-Simulation, Dev-Panel.</td><td></td></tr></table></div>`;
   } else {
     const perH = S.earnLog.reduce((a, e) => a + e[1], 0) / Math.max(60, Math.min(600, S.gameTime)) * 3600;
     body = `<div class="card"><h3>Statistik</h3><p style="color:var(--mute);margin:-4px 0 6px;font-size:13px">Was die Werte bedeuten, steht unter <a href="#" data-a="moreSub" data-s="hilfe" style="color:#ffb347">Hilfe</a>.</p><table>
@@ -2331,7 +2513,7 @@ function gigTap() {
     const ins = instrument();
     const v = g.score * CFG.gigBeatValue * ins.mult * (1 + CFG.gigSkillBonus * S.skills.musik) * (1 + ansehen() / CFG.gigAnsehenDiv) * WEATHER[S.weather].gig * eff();
     ui.gig = null; S.stats.gigs++; addMoney(v); did('gig'); if (g.score >= CFG.gigBeats) S.stats.perfectGig++;
-    modal(`<h2>Applaus!</h2><p>${Math.round(g.score / CFG.gigBeats * 100)} % getroffen. Im Hut liegen <b>${eur(v)}</b>.</p><button class="btn" data-a="close">Danke!</button>`);
+    modal(`<h2>Applaus!</h2><p>${Math.round(g.score / CFG.gigBeats * 100)} % getroffen. Im Hut liegen <b>${eur(v)}</b>.</p>${v > 0 ? offerDouble(() => { addMoney(v); toast(`+${eur(v)}`, 'good'); renderHud(); }) : ''}<button class="btn" data-a="close" style="width:100%;margin-top:8px">Danke!</button>`);
     renderKunst(); renderHud(); return;
   }
   renderKunst();
@@ -2379,6 +2561,11 @@ const ACTIONS = {
       ${dogOk ? `<button class="btn acc" data-a="rivalDog" style="width:100%">${esc(S.dog.name)} bellt ihn weg</button>` : (S.dog ? `<p style="color:var(--mute)">${esc(S.dog.name)} ist zu hungrig, um ihn zu verjagen.</p>` : '')}
       <button class="btn${dogOk ? ' ghost' : ' acc'}" data-a="rivalShare" style="width:100%;margin-top:8px">Revier teilen und plaudern${friendly ? ' (+2 Ansehen)' : ''}</button>
       <button class="btn ghost" data-a="close" style="width:100%;margin-top:8px">Abwarten</button>`); },
+  sickInfo: () => sickInfo(),
+  medBuy: d => { const it = SHOP.essen.find(x => x.med === d.w); closeModal(); buy('essen', it.id); renderHud(); },
+  medAd: d => { closeModal(); adReward(() => heal(d.w)); },
+  adDouble: () => { const f = ui.adOffer; if (!f) return; ui.adOffer = null; closeModal(); adReward(f); },
+  togNotify: () => notifToggle(),
   rivalDog: () => { S.konkurrentUntil = 0; closeModal(); toast(`${S.dog.name} hat den Konkurrenten verjagt!`); sfx('coin'); renderStreet(); },
   rivalShare: () => { if (S.ansEvents < 10) { S.ansBonus += 2; S.ansEvents += 2; } S.konkurrentUntil = 0; closeModal(); toast('Ihr teilt euch die Straße. Er zieht freundlich weiter.'); renderStreet(); },
   stiftungInfo: () => { const pts = stiftungPoints(), have = (S.legacy && S.legacy.points) || 0; modal(`<h2>Stiftungspunkte</h2><p>Deine Prestige-Punkte für den Neustart. Jeder Punkt gibt <b>dauerhaft +10 %</b> auf alle Einnahmen.</p><p>Du hast: <b>${have} Punkte</b> (+${have * 10} %) aus ${(S.legacy && S.legacy.runs) || 0} Neustart${((S.legacy && S.legacy.runs) || 0) === 1 ? '' : 's'}.</p>${S.stage >= 5 ? `<p>Gründest du jetzt die Stiftung, bekommst du <b>+${pts}</b>. Nächster Punkt bei ${eur(Math.pow(pts + 1, 2) * 1e6)} in diesem Durchgang verdient.</p><p style="color:var(--mute)">Gründen: Arbeit → Geschäfte → „Stiftung gründen“.</p>` : '<p style="color:var(--mute)">Die Stiftung gründest du in Stufe 5 unter Arbeit → Geschäfte.</p>'}<button class="btn acc" data-a="close" style="width:100%">Alles klar</button>`); },
@@ -2434,17 +2621,27 @@ function intro() {
   modal(`<h2>Neuanfang</h2><p>Job weg, Wohnung weg. Heute beginnt alles neu – mit einer Plastiktüte, viel Witz und dem festen Plan, es ganz nach oben zu schaffen.</p><p>Wie heißt deine Figur?</p><input type="text" id="nameIn" value="Kalle" maxlength="20" aria-label="Name der Figur"><button class="btn acc" data-a="start" style="width:100%;margin-top:12px">Los geht's</button>`);
 }
 
+// Willkommen zurück: Offline-Ertrag gutschreiben und per Video verdoppeln lassen
+function welcomeBack(away) {
+  ui.lastAct = null;
+  const r = applyOffline(away), la = ui.lastAct;
+  const dbl = r.becher + r.gensOff + (la && la.money || 0), dblB = r.helped + (la && la.bottles || 0);
+  modal(`<h2>Willkommen zurück!</h2><p>Du warst ${fmtT(away)} weg.</p><p>Dein Becher hat <b>${eur(r.becher)}</b> gesammelt.${r.gensOff ? `<br>Deine Geschäfte haben <b>${eur(r.gensOff)}</b> verdient.` : ''}${r.helped ? `<br>${esc(CFG.helpers[S.helper - 1].name.replace(/^Kumpel /, ''))} hat ${r.helped} Flaschen für dich gesammelt.` : ''}${r.act ? '<br>' + esc(r.act) + '.' : ''}</p>${dbl >= 0.01 || dblB > 0 ? offerDouble(() => { if (dbl) addMoney(dbl); const b = dblB ? addBottles(dblB) : 0; toast(`Verdoppelt: +${eur(dbl)}${b ? ` und ${b} Flaschen` : ''}`, 'good'); renderHud(); }) : ''}<button class="btn" data-a="close" style="width:100%;margin-top:8px">Weiter</button>`);
+  if (ui.tab === 'strasse') renderStreet();
+}
 // ---------- Start ----------
 const loaded = load();
 if (S.stageEarned == null) S.stageEarned = S.money; // alte Spielstände: Bargeld zählt als bisher verdient
 if (S.sound === false) { S.music = false; S.sfxOn = false; } delete S.sound;
+if (!S.sick) S.sick = { k: 0, kN: 0, kH: 0, d: 0, dN: 0, dH: 0 };
+if (S.notify == null) S.notify = true;
+setTimeout(() => { adsInit(); notifInit(); }, 1200);
 setTimeout(() => { gpgInit().then(() => { if (ui.tab === 'mehr') render(); }); }, 1500);
 setInterval(() => gpgSync(false), 30000);
 if (loaded) {
   const away = (Date.now() - S.lastSave) / 1000;
   if (away > 60 && S.intro) {
-    const r = applyOffline(away);
-    modal(`<h2>Willkommen zurück!</h2><p>Du warst ${fmtT(away)} weg.</p><p>Dein Becher hat <b>${eur(r.becher)}</b> gesammelt.${r.gensOff ? `<br>Deine Geschäfte haben <b>${eur(r.gensOff)}</b> verdient.` : ''}${r.helped ? `<br>Ede hat ${r.helped} Flaschen für dich gesammelt.` : ''}${r.act ? '<br>' + esc(r.act) + '.' : ''}</p><button class="btn" data-a="close">Weiter</button>`);
+    welcomeBack(away);
   }
 }
 ensureDaily();
@@ -2453,10 +2650,12 @@ $('splash').innerHTML = `<img src="${SCENE_IMG}" alt=""><div class="veil"></div>
   <div class="bottom"><button class="btn acc big" data-a="play">${S.intro ? 'Weiterspielen' : 'Spielen'}</button><span style="font-size:12px;color:#d8d2f5">Prototyp v${VERSION} · Build ${BUILD} · david.digital</span></div>`;
 intro();
 render();
-let lastReal = performance.now(), saveAcc = 0, hudAcc = 0;
+let lastReal = performance.now(), saveAcc = 0, hudAcc = 0, lastWall = Date.now();
 setInterval(() => {
   const now = performance.now(), real = Math.min(1, (now - lastReal) / 1000); lastReal = now;
+  const wall = Date.now(), gap = (wall - lastWall) / 1000; lastWall = wall;
   if (!S.intro) return;
+  if (gap > 60) { welcomeBack(gap); return; } // App lag im Hintergrund: Zeit nachholen
   tick(real * S.timeScale);
   saveAcc += real; hudAcc += real;
   if (ui.tab === 'strasse') {
@@ -2483,6 +2682,7 @@ setInterval(() => {
 // App (Capacitor): Android-Zurück-Taste
 try {
   const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (CapApp) { CapApp.addListener('pause', () => { save(); notifSchedule(); }); CapApp.addListener('resume', () => notifCancel()); }
   if (CapApp) CapApp.addListener('backButton', () => {
     if (!$('modal').classList.contains('hidden')) { closeModal(); return; }
     if (menuOpen()) { $('drawer').classList.add('hidden'); return; }
@@ -2490,7 +2690,7 @@ try {
     save(); CapApp.minimizeApp ? CapApp.minimizeApp() : CapApp.exitApp();
   });
 } catch (e) { /* kein Capacitor */ }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); gpgSync(true); musicStop(); if (actx && actx.suspend) actx.suspend().catch(() => {}); } else if ($('splash').classList.contains('hidden')) { if (actx && actx.resume) actx.resume().catch(() => {}); musicStart(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); notifSchedule(); gpgSync(true); musicStop(); if (actx && actx.suspend) actx.suspend().catch(() => {}); } else if ($('splash').classList.contains('hidden')) { notifCancel(); if (actx && actx.resume) actx.resume().catch(() => {}); musicStart(); } });
 window.__pw = { get S() { return S; }, CFG, genCost, buyGen, gensPerSec, stiftungPoints, did, ensureDaily, nextUpgrade, gainXp, xpNeed, skipCost, dogHappy, hireHelper, helperRun, tick, pickup, insertOne, insertAll, cashBon, buy, learn, startActivity, stageUp, applyOffline, ansehen, capacity, totalBottles, gigStart, gigTap, ui, save, load, startSchnorr, ACTIONS, toast, renderStreet, MUS, SONGS, W3_LOCS, musStepX: musStep, W3, w3checkPaths, w3Supported };
 }
 </script>

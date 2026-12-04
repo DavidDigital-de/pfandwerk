@@ -6,4 +6,6 @@
     <string name="custom_url_scheme">de.daviddigital.pfandwerk</string>
     <!-- Projekt-ID der Play-Spieldienste aus der Play Console (Konfiguration → Projekt-ID). 0 = noch nicht eingerichtet -->
     <string name="game_services_project_id" translatable="false">0</string>
+    <!-- AdMob App-ID (Android). Zurzeit Googles Test-ID – nach Anlegen der App in AdMob ersetzen -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

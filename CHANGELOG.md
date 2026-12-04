@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.12.1 · Build 50 – 04.12.2026
+Werbebanner sitzt jetzt ganz unten am Bildschirmrand. Reiterleiste, Menü und Fenster rücken um die Banner-Höhe nach oben – das Banner verdeckt nichts mehr vom Spiel.
+
 ## v0.12.0 · Build 49 – 04.12.2026
 Energie lädt langsamer: von 0 auf 100 in 20 Minuten (hungrig 60 Minuten). Ausgleich, damit Stufe 1 und 2 bei 3–5 Std. bleiben: Beutel voller Flaschen kommen häufiger (42 % statt 30 %) und enthalten 6–12 statt 4–8 Flaschen. Krank werden: 10 Minuten Hunger oder Kälte machen die Figur krank (Energie halb so schnell, 30 % weniger Einnahmen, keine Jobs), 10 Minuten Hunger den Hund (keine Hunde-Boni). Heilung mit Erkältungsmedizin (5 €), Tierarzt (8 €), Gratis-Medizin per Video oder 30 Minuten gut versorgt. Gedankenblase warnt vorher, rote Anzeige „krank“ in der Zustandsanzeige. Werbung: Banner über den Reitern, Video zum Verdoppeln nach Schnorren, Auftritt, Revier, Job und beim Offline-Ertrag (in der App über Google AdMob, zunächst Testanzeigen; im Browser Platzhalter). Benachrichtigungen in der App: zurück vom Schnorren/Revier, Job erledigt, Tasche voll, Hunger, Kälte, Hund hungrig, Energie voll – abschaltbar im Menü. Fehler behoben: Lag die App im Hintergrund, lief die Spielzeit nicht weiter – jetzt wird die Zeit beim Zurückkommen nachgeholt (mit „Willkommen zurück“).
 

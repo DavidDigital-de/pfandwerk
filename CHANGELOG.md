@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.11.0 · Build 48 – 04.12.2026
+Stufenziel zählt jetzt das in der Stufe verdiente Geld statt Bargeld – Einkäufe bremsen den Aufstieg nicht mehr (Zielwerte neu durchgerechnet: Stufe 2 bei 1.400 €, Stufe 3 bei 2.500 €, Stufe 4 bei 220.000 €, Stufe 5 bei 12 Mio. € – jeweils in der Stufe verdient; rechnerisch je 3–5 Std.). Anzeige „💶 Verdient“ in der Zustandsanzeige. Konkurrenz im Revier ist sichtbar: Sammler mit Einkaufswagen in der Szene, rote Anzeige mit Restzeit (90 Sek.). Antippen erklärt es und bietet Reaktionen: Hund bellt ihn weg (wenn satt), Revier teilen (+2 Ansehen) oder abwarten.
+
 ## v0.10.14 · Build 47 – 03.12.2026
 Hilfe „Die Statistik erklärt“: Darstellung repariert – Begriff und Erklärung stehen jetzt untereinander statt in einer zu breiten Tabelle, die über den Rand lief.
 

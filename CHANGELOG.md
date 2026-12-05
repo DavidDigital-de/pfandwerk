@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.16.1 · Build 55 – 05.12.2026
+Logo oben links repariert: Das Recycling-Symbol hatte verrutschte Pfeile und eine Lücke. Jetzt drei gleichmäßige Pfeile im Dreieck.
+
 ## v0.16.0 · Build 54 – 05.12.2026
 Tycoon-Verzahnung. Neu: Lieferaufträge ab Stufe 3 – etwa alle 10 Min. bestellt eines deiner Geschäfte Flaschen aus deiner Tasche (höchstens 2 offen, 30 Min. gültig); Liefern bringt Geld (mind. 1 Min. Ertrag) und 10 Min. Ertrag ×1,25. Sichtbar auf der Straße und unter Geschäfte. Geschäfte haben benannte Ausbaustufen mit Sternen (Eröffnet, Eingespielt, Beliebt, Stadtbekannt, Legende); jede Stufe wird gefeiert, Kiosk und Imbiss zeigen ihre Sterne auch in der Szene (ab „Beliebt“ hängt am Kiosk eine Lichterkette). Jedes Geschäft zeigt, wie viel ein Kauf mehr bringt. Ede wächst mit: Vorarbeiter (Stufe 3, 20.000 €, Sammler-Team +50 %) und Betriebsleiter (Stufe 4, 600.000 €, alle Geschäfte +10 %). Neue Aufträge und Tagesaufgaben dazu.
 

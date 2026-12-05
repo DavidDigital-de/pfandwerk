@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.17.3 · Build 59 – 05.12.2026
+Falsche Texte zur Energie korrigiert: Essen füllt die Energie nicht auf (das stand so im Hinweis „Zu erschöpft – iss etwas …“ und im Energie-Fenster). Richtig ist: Energie lädt von selbst nach, satt (über 30) in 20 Min., hungrig in 30 Min.; jeder Level-Aufstieg füllt sie auf, per Video gibt es +50. Die Spielregeln selbst sind unverändert.
+
 ## v0.17.2 · Build 58 – 05.12.2026
 Fehler behoben: Die „Unterwegs/Schnorren“-Anzeige der Szene lag über dem Startbildschirm und über Fenstern wie „Willkommen zurück“. Sie bleibt jetzt in der Szene. Außerdem neu gestaltet: Kasten mit Symbol, Restzeit groß und Fortschrittsbalken statt verstreuter Textzeilen.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.13.0 · Build 51 – 05.12.2026
+Gameplay-Balance (Hybrid: erst Kalles Alltag, später Tycoon). Bedürfnisse entschärft: Satt sinkt in 60 statt 33 Min. auf 0, Wärme in 75 statt 50 Min., der Hund braucht nur noch alle 2 Std. Futter. Hungrig lädt die Energie nur noch 1,5× statt 3× langsamer. Offline fällt nichts mehr unter 35 – nach der Rückkehr keine Sofort-Strafe. Unterkunft hilft: Notunterkunft, WG und Wohnung machen langsamer hungrig. Krankheit milder: erst nach 15 Min. Hunger/Kälte (Warnung ab 5 Min.), nur noch langsamere Energie (×0,6) und −15 % Einnahmen, keine Job-Sperre mehr, heilt nach 15 Min. gut versorgt; ab eigener Wohnung nie mehr krank. Der Hund wird nicht mehr krank (Tierarzt entfällt) und bringt hungrig noch einen kleinen Bonus. Hilfe: neuer Abschnitt „Bedürfnisse“. Technik: leere Restfunktion checkStage3() entfernt.
+
 ## v0.12.1 · Build 50 – 04.12.2026
 Werbebanner sitzt jetzt ganz unten am Bildschirmrand. Reiterleiste, Menü und Fenster rücken um die Banner-Höhe nach oben – das Banner verdeckt nichts mehr vom Spiel.
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.14.0 · Build 52 – 05.12.2026
+Kalle und Spielwelt. Kalle reagiert auf wichtige Momente mit kurzen Sprüchen: erste Flasche, erste volle Tüte, erster Pfandbon, Rekord-Bon, erste Sammelflasche, jeder Kauf von Kleidung, Transport und Unterkunft, das erste Geschäft jeder Art, Helfer, Stufenaufstieg, Level, guter Auftritt, Konkurrenz, Wetterwechsel und „Willkommen zurück“. Auf der Straße als Sprechblase (mit Warteschlange), in anderen Reitern als Sprech-Hinweis. Bei schönen Momenten jubelt Kalle (Arme hoch), Fiete springt und bellt „Wuff!“, große Momente gibt es mit Konfetti. Die Alltagssprüche passen jetzt zur Stufe. Sichtbare Ausrüstung: feste Schuhe, geflickte Jacke weg, Einkaufswagen bzw. Fahrradanhänger steht neben Kalle und füllt sich mit der Tasche. Mehr Leben in der Stadt: ab Stufe 2 ein Pendler, ab 3 eine Kundin, ab 4 Geschäftsleute, ab 5 ein Tourist.
+
 ## v0.13.0 · Build 51 – 05.12.2026
 Gameplay-Balance (Hybrid: erst Kalles Alltag, später Tycoon). Bedürfnisse entschärft: Satt sinkt in 60 statt 33 Min. auf 0, Wärme in 75 statt 50 Min., der Hund braucht nur noch alle 2 Std. Futter. Hungrig lädt die Energie nur noch 1,5× statt 3× langsamer. Offline fällt nichts mehr unter 35 – nach der Rückkehr keine Sofort-Strafe. Unterkunft hilft: Notunterkunft, WG und Wohnung machen langsamer hungrig. Krankheit milder: erst nach 15 Min. Hunger/Kälte (Warnung ab 5 Min.), nur noch langsamere Energie (×0,6) und −15 % Einnahmen, keine Job-Sperre mehr, heilt nach 15 Min. gut versorgt; ab eigener Wohnung nie mehr krank. Der Hund wird nicht mehr krank (Tierarzt entfällt) und bringt hungrig noch einen kleinen Bonus. Hilfe: neuer Abschnitt „Bedürfnisse“. Technik: leere Restfunktion checkStage3() entfernt.
 

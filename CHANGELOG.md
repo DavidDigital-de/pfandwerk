@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.17.2 · Build 58 – 05.12.2026
+Fehler behoben: Die „Unterwegs/Schnorren“-Anzeige der Szene lag über dem Startbildschirm und über Fenstern wie „Willkommen zurück“. Sie bleibt jetzt in der Szene. Außerdem neu gestaltet: Kasten mit Symbol, Restzeit groß und Fortschrittsbalken statt verstreuter Textzeilen.
+
 ## v0.17.1 · Build 57 – 05.12.2026
 Einblendungen stören weniger: Auf der Straße erscheinen Hinweise oben in der Szene statt über den Flaschen und dem „Flaschen sammeln“-Knopf. Nur noch ein Hinweis gleichzeitig (weitere warten kurz), kürzer sichtbar und kleiner. Pfand abgeben und Bon einlösen zeigen keine Einblendung mehr, sondern eine kleine „+ €“-Zahl am Bon bzw. am Geld. Bei Käufen mit Kalle-Spruch entfällt der doppelte „gekauft“-Hinweis.
 

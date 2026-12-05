@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.17.1 · Build 57 – 05.12.2026
+Einblendungen stören weniger: Auf der Straße erscheinen Hinweise oben in der Szene statt über den Flaschen und dem „Flaschen sammeln“-Knopf. Nur noch ein Hinweis gleichzeitig (weitere warten kurz), kürzer sichtbar und kleiner. Pfand abgeben und Bon einlösen zeigen keine Einblendung mehr, sondern eine kleine „+ €“-Zahl am Bon bzw. am Geld. Bei Käufen mit Kalle-Spruch entfällt der doppelte „gekauft“-Hinweis.
+
 ## v0.17.0 · Build 56 – 05.12.2026
 Energie, Geld und Kronkorken per Video: Die „+“-Knöpfe oben öffnen jetzt ein Fenster mit Video-Belohnung – +50 Energie, Geld (0,5 % des Stufenziels, mindestens 10 €; Stufe 3: 1.100 €) oder +1 Kronkorken. Je Art höchstens 5 Videos pro Tag. Der bisherige Weg (Essen, Pfand abgeben, Tagesaufgaben) bleibt als zweiter Knopf.
 

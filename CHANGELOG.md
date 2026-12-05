@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.17.0 · Build 56 – 05.12.2026
+Energie, Geld und Kronkorken per Video: Die „+“-Knöpfe oben öffnen jetzt ein Fenster mit Video-Belohnung – +50 Energie, Geld (0,5 % des Stufenziels, mindestens 10 €; Stufe 3: 1.100 €) oder +1 Kronkorken. Je Art höchstens 5 Videos pro Tag. Der bisherige Weg (Essen, Pfand abgeben, Tagesaufgaben) bleibt als zweiter Knopf.
+
 ## v0.16.1 · Build 55 – 05.12.2026
 Logo oben links repariert: Das Recycling-Symbol hatte verrutschte Pfeile und eine Lücke. Jetzt drei gleichmäßige Pfeile im Dreieck.
 

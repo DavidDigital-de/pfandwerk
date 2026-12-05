@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.17.4 · Build 60 – 05.12.2026
+Startbildschirm: Das Werbebanner verdeckte den Knopf „Weiterspielen“. Der Startbildschirm endet jetzt über dem Banner.
+
 ## v0.17.3 · Build 59 – 05.12.2026
 Falsche Texte zur Energie korrigiert: Essen füllt die Energie nicht auf (das stand so im Hinweis „Zu erschöpft – iss etwas …“ und im Energie-Fenster). Richtig ist: Energie lädt von selbst nach, satt (über 30) in 20 Min., hungrig in 30 Min.; jeder Level-Aufstieg füllt sie auf, per Video gibt es +50. Die Spielregeln selbst sind unverändert.
 
